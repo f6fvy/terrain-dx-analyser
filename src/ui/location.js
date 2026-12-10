@@ -2,9 +2,8 @@
 import { areaKmForTiles, planArea, BYTES_PER_PX } from '../engine/tiles.js';
 import { buildDynamicSite, TERRARIUM_URL } from '../site/dynamic.js';
 import { loadTerrain, cacheClear, cacheCount } from '../site/tilestore.js';
-import { DEFAULT_SITE } from '../site/index.js';
 import { $ } from './dom.js';
-import { ld, ldError, activateSite, loadStaticSite } from './activate.js';
+import { ld, ldError, activateSite } from './activate.js';
 import { openPicker, closePicker, setMarker, setFootprint, pickerActive } from './worldmap.js';
 
 const TILE_SIZES = [3, 5, 7, 9, 11, 13, 15]; // tiles across, at the ideal zoom
@@ -105,7 +104,6 @@ export function initLocation() {
     openPicker(ll ? ll.lat : null, ll ? ll.lon : null, (lat, lon) => { $('lat').value = lat.toFixed(5); $('lon').value = lon.toFixed(5); refreshAreaSelect(); updateInfo(); });
   };
   $('offlineBtn').onclick = downloadForOffline;
-  $('sampleBtn').onclick = () => { closePicker(); $('pickBtn').textContent = 'Pick on world map'; if (aborter) aborter.abort(); loadStaticSite(DEFAULT_SITE); $('locSrc').textContent = 'Chichijima sample'; try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ } };
   $('cacheClear').onclick = async () => { await cacheClear(); $('cacheInfo').textContent = '0 tiles cached'; };
   cacheCount().then(n => { $('cacheInfo').textContent = `${n} tiles cached`; });
 }

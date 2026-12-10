@@ -40,7 +40,7 @@ No build step, no dependencies.
 5. **Offline**: *Download for offline use* stores the elevation tiles of the planned area in the
    browser (IndexedDB). Analysed areas are cached automatically. Offline, use the *Hillshade*
    base map (OpenStreetMap/Esri tiles are not stored). The page itself must be served locally or
-   already cached by the browser (there is no service worker). *Chichijima sample* works offline.
+   already cached by the browser (there is no service worker).
 
 ### How the dynamic mode works
 - Elevation: AWS Terrain Tiles, Terrarium PNG (`elevation = R*256 + G + B/256 - 32768` m), native
@@ -68,14 +68,14 @@ src/engine/            pure code, no DOM (worker, Node tests)
   propagation.js       foF2, absorption, noise, REL
   geo.js, grid.js      great circle, locator, distance to sea, DEM decoding
 src/site/
-  chichijima.js        the embedded sample SITE (bbox, centre, res, projection, POI, DEM, imagery)
+  chichijima.js        the embedded Chichijima SITE (regression fixture only) (bbox, centre, res, projection, POI, DEM, imagery)
   dynamic.js           builds a SITE for any location from a tile plan; tile layer definitions
   projection.js        grid <-> lat/lon (linear = legacy sample; Mercator = dynamic)
   tilestore.js         IndexedDB tile cache, download with retries, browser PNG decoding
   loader.js            embedded DEM loader
 src/text/              UI strings (English) + per-site strings from the SITE object
 src/ui/                map, world map, location, heat map, controls, space weather, point detail, wheels
-data/chichijima/       DEM (gzip Int16) and GSI imagery of the sample site
+data/chichijima/       Chichijima DEM (gzip Int16) and GSI imagery, regression fixture
 legacy/index.html      original, unmodified (reference and regression baseline)
 test/                  regression.mjs (vs legacy), dynamic.mjs (tiles, projection, engine, live tiles)
 tools/                 serve.mjs, benchmark.mjs, one-off migration scripts
@@ -145,7 +145,7 @@ The clicked point (all targets, skyline, profile, pattern, wheels) takes ~65-90 
 - **Base maps**: (c) [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors; satellite
   imagery (c) Esri, Maxar, Earthstar Geographics, and the GIS User Community.
 - **Space weather** (SFI, K, A): [NOAA Space Weather Prediction Center](https://www.swpc.noaa.gov/).
-- **Chichijima sample**: elevation (DEM10B), aerial photo and map from the Geospatial Information
+- **Chichijima test data** (not shown on the page, used by the regression test): elevation (DEM10B), aerial photo and map from the Geospatial Information
   Authority of Japan (GSI tiles), processed (reprojection, cropping, hillshading, analysis). This app is
   not made or endorsed by GSI.
 

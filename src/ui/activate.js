@@ -2,7 +2,6 @@
 import { makeGrid } from '../engine/grid.js';
 import { state } from '../state.js';
 import { makeProjection } from '../site/projection.js';
-import { loadDem } from '../site/loader.js';
 import { setSiteStrings, t, aboutHtml } from '../text/index.js';
 import { $ } from './dom.js';
 import { buildBase, loadBasemaps, fit, draw, placePoi } from './map.js';
@@ -52,11 +51,4 @@ export async function activateSite(site, grid) {
   cacheCount().then(n => { const el = $('cacheInfo'); if (el) el.textContent = `${n} tiles cached`; });
 }
 
-let staticGrid = null;
-/** Loads the embedded (static) sample site. */
-export async function loadStaticSite(site) {
-  ld(t('ldEmb'));
-  try { staticGrid = staticGrid || await loadDem(site); } catch (e) { ldError(e.code === 'noDS' ? t('noDS') : t('ldFail')); console.error(e); return; }
-  await activateSite(site, staticGrid);
-}
 export { stopWorker };
