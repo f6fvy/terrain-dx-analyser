@@ -32,7 +32,7 @@ function applyText() {
 
 async function loadSite(site) {
   state.site = site; state.proj = makeProjection(site); state.TG = buildTargets(site.center);
-  setSiteStrings(site.strings, { tz: site.tz.label });
+  setSiteStrings(site.strings);
   loadBasemaps(); applyText(); ld(t('ldEmb'));
   let dem;
   try { dem = await loadDem(site); } catch (e) { ld(e.code === 'noDS' ? t('noDS') : t('ldFail')); console.error(e); return; }
@@ -43,7 +43,7 @@ async function loadSite(site) {
 }
 
 loadSettings();
-state.site = DEFAULT_SITE; setSiteStrings(DEFAULT_SITE.strings, { tz: DEFAULT_SITE.tz.label });
+state.site = DEFAULT_SITE; setSiteStrings(DEFAULT_SITE.strings);
 applySettingsToControls();
 initMap(); initControls(); initSpaceWeather(); initWheels();
 setSelectHandler(showPoint);

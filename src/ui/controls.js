@@ -37,7 +37,7 @@ export function applySettingsToControls() {
 
 export function initControls() {
   for (const k of ['band', 'pol', 'tgt', 'hant', 'base', 'stride']) $(k).addEventListener('change', () => onCtl(true));
-  for (const k of ['pwr', 'mode', 'date', 'rxenv', 'flat', 'local']) $(k).addEventListener('change', () => onCtl(false));
+  for (const k of ['pwr', 'mode', 'date', 'rxenv', 'flat']) $(k).addEventListener('change', () => onCtl(false));
   $('bgl').addEventListener('change', () => { state.S.bg = $('bgl').value; state.S.bgSet = true; saveS(); draw(); });
   $('opac').addEventListener('input', () => { state.S.opac = +$('opac').value; saveS(); draw(); });
   $('auto').addEventListener('change', () => { state.S.auto = $('auto').checked; saveS(); paintHeat(); });

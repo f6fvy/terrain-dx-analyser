@@ -37,7 +37,6 @@ export default {
   capProf: "Profile toward target 0–10 km (earth-curvature corrected, blue = sea) with takeoff rays",
   whTitle: "Propagation wheels (with terrain)",
   flat: "Compare with flat-ground antenna",
-  localLbl: "Show times in {tz}",
   whCap: "Inner 160 m → outer 6 m, 00h at top. Thick line = now, black outline = selected band.",
   dataTitle: "Data",
   exp: "Export DEM",
