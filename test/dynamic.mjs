@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import * as T from '../src/engine/tiles.js';
 import { makeGrid, distSeaU16 } from '../src/engine/grid.js';
 import { buildTargets } from '../src/engine/targets.js';
+import * as await_targets from '../src/engine/targets.js';
 import { makeJob } from '../src/engine/job.js';
 import { cellAdv, NS, getProf, horizonDeg } from '../src/engine/core.js';
 import { buildDynamicSite } from '../src/site/dynamic.js';
@@ -84,7 +85,7 @@ const Hh = new Float32Array(NS), Ss = new Uint8Array(NS);
 await test('flat land: terrain gain ~ 0 dB; selected ground changes absolute gain but not the flat-referenced gain', () => {
   const G = synth(() => 100);
   for (const gk of Object.keys(GROUNDS)) {
-    const land = GROUNDS[gk]; const j = makeJob(TG, { hant: 10, base: 1 }, 'ALL4', 'H', 14.03, land);
+    const land = GROUNDS[gk]; const j = makeJob(TG, { hant: 10, base: 1 }, 'ALL', 'V', 14.03, land);
     const a = cellAdv(G, 1000, 1000, j, Hh, Ss); near(a, 0, 0.6, gk);
   }
 });
@@ -95,6 +96,16 @@ await test('ridge toward EU (bearing ~300 deg, 600 m high, 600 m away): large lo
   const hz = (getProf(G, 1000, 1000, TG.EU.az, Hh, Ss), horizonDeg(Hh, 60));
   assert.ok(hz > 3, 'horizon angle toward the ridge should be several degrees, got ' + hz);
   const a = cellAdv(G, 1000, 1000, j, Hh, Ss); assert.ok(a < -2, 'ridge should cost gain, got ' + a);
+});
+
+await test('targets: NA SA EU AF JA VK; sectors are rebuilt from the position they are computed for', () => {
+  const { KEYS } = await_targets;
+  assert.deepEqual(KEYS, ['NA', 'SA', 'EU', 'AF', 'JA', 'VK']);
+  assert.ok(TG.SA.az > 200 && TG.SA.az < 250, 'Brittany -> South America is south-west, got ' + TG.SA.az);
+  assert.ok(TG.AF.az > 100 && TG.AF.az < 220, 'Brittany -> Africa is south/south-east, got ' + TG.AF.az);
+  const far = buildTargets([48.3512, -3.964 + 0.5]);   // ~37 km east
+  assert.ok(Math.abs(far.EU.lo - TG.EU.lo) > 0.2 || Math.abs(far.EU.hi - TG.EU.hi) > 0.2, 'EU sector must follow the position');
+  assert.ok(Math.abs(far.NA.az - TG.NA.az) < 1, 'distant target barely moves');
 });
 
 // ---- real tiles (skipped silently when offline)

@@ -2,7 +2,7 @@
 // DOM reads of the legacy code (date, RX environment, power, mode) are passed in `ctx`:
 //   ctx = { doy, pwr, reqSnr, rxenv }
 import { D2R } from './core.js';
-import { gc, gcPt, hopAngle, dest } from './geo.js';
+import { gc, gcPt, hopAngle } from './geo.js';
 
 export const KP2AP = [[0, 0], [.33, 2], [.67, 3], [1, 4], [1.33, 5], [1.67, 6], [2, 7], [2.33, 9], [2.67, 12], [3, 15], [3.33, 18], [3.67, 22], [4, 27], [4.33, 32], [4.67, 39], [5, 48], [5.33, 56], [5.67, 67], [6, 80], [6.33, 94], [6.67, 111], [7, 132], [7.33, 154], [7.67, 179], [8, 207], [8.33, 236], [8.67, 300], [9, 400]];
 
@@ -46,8 +46,8 @@ export function noise(f, env) {
 }
 export function pathCalc(site, o, f, utc, sp, gainFn, ctx) {
   const sp0 = gc(site.lat, site.lon, o.ref[0], o.ref[1]);
-  const p = o.lp ? { az: (sp0.az + 180) % 360, d: 40030 - sp0.d } : sp0, D = p.d;
-  const PT = f => o.lp ? dest(site.lat, site.lon, p.az, f * D) : gcPt(site.lat, site.lon, o.ref[0], o.ref[1], f);
+  const p = sp0, D = p.d;
+  const PT = f => gcPt(site.lat, site.lon, o.ref[0], o.ref[1], f);
   const dec = -23.44 * Math.cos(2 * Math.PI * (ctx.doy + 10) / 365);
   const n0 = Math.max(1, Math.ceil(D / 4000)), hF = 320;
   let best = null;
@@ -61,7 +61,6 @@ export function pathCalc(site, o, f, utc, sp, gainFn, ctx) {
     const cps = D <= 4000 ? [0.5] : [2000 / D, 1 - 2000 / D];
     for (const fr of cps) { const m = PT(fr); muf = Math.min(muf, foF2(m[0], m[1], utc, dec, sp.ssn, sp.K, sp.A) * secI * 0.95); }
     for (let i = 0; i < n; i++) {
-      if (o.lp && i > 0 && i < n - 1) continue;
       for (const fr of [0.1, 0.9]) {
         const q = PT((i + fr) / n); const chi = zen(q[0], q[1], utc, dec); const cc = Math.cos(0.881 * chi * D2R);
         const I = (1 + 0.0037 * sp.ssn) * (cc > 0 ? Math.pow(cc, 1.3) : 0) + 0.05;
@@ -70,7 +69,7 @@ export function pathCalc(site, o, f, utc, sp, gainFn, ctx) {
     }
     const laur = inOval ? (inOval / 21) * n * (1.5 + 3 * Math.max(0, sp.K - 1)) : 0;
     const phi = dh / 2 / 6371, slant = n * 2 * Math.sqrt((6371 + hF) ** 2 + 6371 ** 2 - 2 * 6371 * (6371 + hF) * Math.cos(phi));
-    const L = 32.45 + 20 * Math.log10(f) + 20 * Math.log10(slant) + ab + (o.lp ? 3 : (n - 1) * 2) + laur + 7;
+    const L = 32.45 + 20 * Math.log10(f) + 20 * Math.log10(slant) + ab + ((n - 1) * 2) + laur + 7;
     const Gt = gainFn(p.az, th); const Sg = 10 * Math.log10(ctx.pwr) + Gt + 2 - L; const snr = Sg - noise(f, ctx.rxenv);
     const pm = Phi((muf - f) / (0.12 * muf)), ps = Phi((snr - ctx.reqSnr) / 8), rel = pm * ps;
     if (!best || rel > best.rel) best = { rel, muf, snr, th, n, Gt, laur };

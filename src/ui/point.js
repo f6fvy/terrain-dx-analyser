@@ -31,16 +31,15 @@ export function showPoint() {
   const ns = st.lat >= 0 ? 'N' : 'S', ew = st.lon >= 0 ? 'E' : 'W';
   $('ptInfo').innerHTML = `<b>${nm}</b>${Math.abs(st.lat).toFixed(5)}°${ns} ${Math.abs(st.lon).toFixed(5)}°${ew} · ${t('grid')} ${grid6(st.lat, st.lon)}<br>${t('elev')} ${st.sea ? '0 m (' + t('seaW') + ')' : Math.round(st.h0) + ' m'} · ${t('dsea')} ${st.sea ? '0 m' : st.ds >= 65535 ? '> 65 km' : Math.round(st.ds) + ' m'}`;
   $('tblBand').textContent = `${BANDS[S.band][0]} · ${f} MHz`;
-  const rows = []; const Ah = st.h0 + S.hant;
+  const rows = []; const Ah = st.h0 + S.base;
   for (const k of KEYS) {
     const o = TG[k]; let hzmax = -90;
     for (let a = o.lo; a <= o.hi + 0.01; a += 5) { getProf(G, sel.x, sel.y, a, HhB, SsB); hzmax = Math.max(hzmax, horizonDeg(HhB, Ah)); }
-    const land = curLand();
-    const absJ = pol => { const j = makeJob(TG, S, k, pol, f, land); j.groups.forEach(g => g.ref = g.ref.map(() => 0)); return j; };
-    const aH = cellAdv(G, sel.x, sel.y, makeJob(TG, S, k, 'H', f, land), HhB, SsB), aV = cellAdv(G, sel.x, sel.y, makeJob(TG, S, k, 'V', f, land), HhB, SsB);
-    const gH = cellAdv(G, sel.x, sel.y, absJ('H'), HhB, SsB), gV = cellAdv(G, sel.x, sel.y, absJ('V'), HhB, SsB);
-    const cl = v => v > 0.5 ? 'pos' : v < -0.5 ? 'neg' : '';
-    rows.push(`<tr><td style="color:${o.c};font-weight:700">${TGN[k]}</td><td>${Math.round(o.lo + 360) % 360}–${Math.round(o.hi + 360) % 360}°</td><td class="hm">${Math.round(o.dist).toLocaleString()} km</td><td>${o.band[0].toFixed(0)}–${o.band[1].toFixed(0)}°</td><td>${hzmax.toFixed(1)}°</td><td><b>${gH.toFixed(1)}</b></td><td class="${cl(aH)}">${aH > 0 ? '+' : ''}${aH.toFixed(1)}</td><td style="border-left:1px solid var(--line)"><b>${gV.toFixed(1)}</b></td><td class="${cl(aV)}">${aV > 0 ? '+' : ''}${aV.toFixed(1)}</td></tr>`);
+    const land = curLand(), cl = v => v > 0.5 ? 'pos' : v < -0.5 ? 'neg' : '';
+    const adv = cellAdv(G, sel.x, sel.y, makeJob(TG, S, k, 'V', f, land), HhB, SsB);
+    const absJ = makeJob(TG, S, k, 'V', f, land); absJ.groups.forEach(g => g.ref = g.ref.map(() => 0));
+    const abs = cellAdv(G, sel.x, sel.y, absJ, HhB, SsB);
+    rows.push(`<tr data-k="${k}" class="${k === curTgtKey() ? 'cur' : ''}"><td style="color:${o.c};font-weight:700">${TGN[k]}</td><td>${Math.round(o.lo + 360) % 360}–${Math.round(o.hi + 360) % 360}°</td><td class="hm">${Math.round(o.dist).toLocaleString()} km</td><td>${o.band[0].toFixed(0)}–${o.band[1].toFixed(0)}°</td><td>${hzmax.toFixed(1)}°</td><td><b>${abs.toFixed(1)}</b></td><td class="${cl(adv)}">${adv > 0 ? '+' : ''}${adv.toFixed(1)}</td></tr>`);
   }
   $('tbl').innerHTML = rows.join('');
   drawHz(st); drawProf(st); drawPat(st); drawWheels(st);
@@ -52,7 +51,11 @@ function cvSetup(id) {
   const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, r.width, r.height); return [x, r.width, r.height];
 }
 export { cvSetup };
-const curTgtKey = () => (state.S.tgt === 'ALL' || state.S.tgt === 'ALL4') ? 'EU' : state.S.tgt;
+const curTgtKey = () => state.viewTgt;
+/** Click a row of the table to choose the target shown in the profile and elevation diagrams. */
+export function initTargetPick() {
+  $('tbl').addEventListener('click', e => { const tr = e.target.closest('tr[data-k]'); if (tr) { state.viewTgt = tr.dataset.k; showPoint(); } });
+}
 
 function drawHz(st) {
   const { S, TG, sel, G } = state;

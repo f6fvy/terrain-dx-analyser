@@ -37,7 +37,9 @@ const lg = (expr) => vm.runInContext(expr, L);
 
 // ---------- new modules ----------
 const core2 = await import('../src/engine/core.js');
-const { buildTargets, KEYS, SP4 } = await import('../src/engine/targets.js');
+const { buildTargets } = await import('../src/engine/targets.js');
+// The legacy regions. SA and AF are new and the long-path targets were dropped, so they are not compared with legacy.
+const KEYS = ['EU', 'NA', 'JA', 'VK'];
 const { makeJob } = await import('../src/engine/job.js');
 const { pathCalc, doy, ssnFromSfi } = await import('../src/engine/propagation.js');
 const { decodeI16Tenths, makeGrid, distSea } = await import('../src/engine/grid.js');
@@ -116,7 +118,7 @@ while (nl < 80 || ns < 10) {
 
 // 6. terrain advantage engine: cellAdv for cells x bands x polarisation x targets
 const bandIdx = [0, 3, 5, 9];
-const tgts = ['EU', 'NA', 'JA', 'VK', 'EUL', 'NAL', 'ALL4', 'ALL'];
+const tgts = ['EU', 'NA', 'JA', 'VK', 'ALL4', 'ALL'];
 {
   const Hh1 = new Float32Array(core2.NS), Ss1 = new Uint8Array(core2.NS);
   sandbox.__G = { W: G.W, H: G.H, elev: G.elev, sea: G.sea, dsea: dsLegacy, mx: site.res, my: site.res };
@@ -124,7 +126,7 @@ const tgts = ['EU', 'NA', 'JA', 'VK', 'EUL', 'NAL', 'ALL4', 'ALL'];
   let md = 0, n = 0, worst = '';
   for (const [x, y] of cells) for (const bi of bandIdx) for (const pol of ['H', 'V']) for (const tg of tgts) {
     const f = BANDS[bi][1];
-    const job2 = makeJob(TG, { hant: 10, base: 1 }, tg, pol, f);
+    const job2 = makeJob(TG, { hant: 10, base: 1 }, tg === 'ALL4' ? KEYS : tg, pol, f);
     sandbox.__job = lg(`makeJob(${JSON.stringify(tg)},${JSON.stringify(pol)},${f})`);
     const a = lg(`cellAdv(__G,${x},${y},__job,__Hh,__Ss)`);
     const b = core2.cellAdv(G, x, y, job2, Hh1, Ss1);

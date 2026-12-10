@@ -1,7 +1,6 @@
 // Heat-map analysis: persistent worker per site, job dispatch, colour ramp, painting, legend,
 // stride options and compute-time estimate.
 import { BANDS } from '../engine/constants.js';
-import { TGN, SP4 } from '../engine/targets.js';
 import { makeJob } from '../engine/job.js';
 import { cellAdv, NS } from '../engine/core.js';
 import { landOf } from '../engine/ground.js';
@@ -85,8 +84,8 @@ export function paintHeat() {
 export function drawLegend() {
   const { S } = state, [lo, hi] = state.heatScale;
   const g = [0, .25, .5, .75, 1].map(u => { const c = ramp(u); return `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${Math.max(.08, c[3])}) ${u * 100}%`; }).join(',');
-  const tg = S.tgt === 'ALL4' ? t('all4') : S.tgt === 'ALL' ? t('all') : TGN[S.tgt];
-  $('legend').innerHTML = `<b>${t('legend')}</b> · ${BANDS[S.band][0]} · ${S.pol === 'H' ? t('polH') : t('polV')} · ${tg}<div class="gb" style="background:linear-gradient(90deg,${g})"></div><div class="lb"><span>${lo.toFixed(1)} dB</span><span>${((lo + hi) / 2).toFixed(1)}</span><span>${hi.toFixed(1)} dB</span></div>`;
+  const tg = t('all');
+  $('legend').innerHTML = `<b>${t('legend')}</b> · ${BANDS[S.band][0]} · ${t('polV')} · ${tg}<div class="gb" style="background:linear-gradient(90deg,${g})"></div><div class="lb"><span>${lo.toFixed(1)} dB</span><span>${((lo + hi) / 2).toFixed(1)}</span><span>${hi.toFixed(1)} dB</span></div>`;
 }
 
 // ---- stride options and compute-time estimate (dynamic sites) ----

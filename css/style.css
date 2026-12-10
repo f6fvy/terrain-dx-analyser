@@ -90,3 +90,8 @@ th{font-weight:600;color:var(--mut);font-size:11px}
 .hint{font-size:10.5px;color:var(--mut);margin-top:1px;white-space:nowrap}
 #pickHint{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#0f2a3dE0;color:#fff;font-size:12px;padding:6px 10px;border-radius:6px;z-index:2;max-width:80%;text-align:center}
 .attr a{text-decoration:underline}
+
+/* target table: click a row to show its profile and elevation pattern */
+#tbl tr[data-k]{cursor:pointer}
+#tbl tr[data-k]:hover{background:#eef5f9}
+#tbl tr.cur{background:#e0edf5;box-shadow:inset 3px 0 0 #0f2a3d}

@@ -14,10 +14,7 @@
 <section class="mapcol">
  <div class="bar">
   <label><span data-i="band">Band</span><select id="band"></select></label>
-  <label><span data-i="pol">Antenna</span><select id="pol"><option value="H" data-i="polH">Horizontal dipole</option><option value="V" data-i="polV">Vertical 1/4λ</option></select></label>
-  <label><span data-i="tgt">Target</span><select id="tgt"><option value="EU">EU</option><option value="EUL">EU LP</option><option value="NA">NA</option><option value="NAL">NA LP</option><option value="JA">JA</option><option value="VK">VK/ZL</option><option value="ALL4" data-i="all4">Avg of 4 regions</option><option value="ALL" data-i="all">All directions 360°</option></select></label>
-  <label><span data-i="hdip">Dipole height m</span><input id="hant" type="number" min="2" max="40" step="1" value="10"></label>
-  <label><span data-i="hbase">Vertical base m</span><input id="base" type="number" min="0" max="10" step="0.5" value="1"></label>
+  <label><span data-i="hbase">Antenna base height m</span><input id="base" type="number" min="0" max="10" step="0.5" value="1"></label>
   <label><span data-i="pwr">Power W</span><input id="pwr" type="number" min="1" max="1500" step="1" value="50"></label>
   <label><span data-i="mode">Mode</span><select id="mode"><option value="CW">CW</option><option value="SSB">SSB</option><option value="FT8">FT8</option><option value="RTTY">RTTY</option></select></label>
   <label><span>Ground</span><select id="ground"></select></label>
@@ -75,7 +72,7 @@
 
  <div class="card">
   <h2><span data-i="tblTitle">Terrain gain by target</span><small id="tblBand"></small></h2>
-  <div class="scroll" style="overflow-x:auto"><table><thead><tr><th data-i="thT">Target</th><th data-i="thAz">Bearing</th><th class="hm" data-i="thD">Dist</th><th data-i="thAng">Takeoff</th><th data-i="thHz">Horizon</th><th>H dBi</th><th>H Δ</th><th>V dBi</th><th>V Δ</th></tr></thead><tbody id="tbl"></tbody></table></div>
+  <div class="scroll" style="overflow-x:auto"><table><thead><tr><th data-i="thT">Target</th><th data-i="thAz">Bearing</th><th class="hm" data-i="thD">Dist</th><th data-i="thAng">Takeoff</th><th data-i="thHz">Horizon</th><th>dBi</th><th>Δ</th></tr></thead><tbody id="tbl"></tbody></table></div>
   <div class="cap" data-i="tblCap">dBi = absolute gain of the antenna at this site (ground reflection and blocking included). Δ = difference from the same antenna over flat average ground. Both are means over the takeoff band and target sector. The flat-ground value is dBi − Δ. Land reflection is damped for roughness, so flat-ground values come out 1–2 dB below NEC/EZNEC.</div>
  </div>
 

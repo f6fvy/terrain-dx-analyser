@@ -2,7 +2,8 @@
 
 Browser-only terrain-gain screening tool for amateur radio (HF) antenna sites. For any place on
 Earth it estimates the terrain gain (dB, versus the same antenna over flat ground of the same
-type) toward EU, NA, JA and VK/ZL, and shows a simplified propagation "wheel" (foF2, D-layer
+type) of a vertical 1/4 wave antenna, averaged over all directions (heat map) and toward NA, SA, EU,
+AF, JA and VK/ZL (selected point), and shows a simplified propagation "wheel" (foF2, D-layer
 absorption, auroral oval, ITU-R P.372 noise). It is a screening tool, not VOACAP or NEC.
 English-only UI, all times in UTC. 100 % static: HTML + JS modules, no backend, hostable on
 GitHub Pages. Computation runs in a Web Worker.
@@ -27,7 +28,10 @@ No build step, no dependencies.
 2. **Heat map** (map): terrain gain for the chosen band, antenna, target and ground, on a coarse
    lattice (*Analysis grid* shows the spacing, the number of cells and the estimated time).
 3. **Click** inside the dashed area: full-resolution analysis of that point (table per target,
-   skyline, take-off profile, elevation pattern, propagation wheels). Points can be saved
+   skyline, take-off profile, elevation pattern, propagation wheels). Target bearings, sector widths,
+   distances and take-off bands are recomputed from the clicked point (they move little for distant
+   regions, noticeably for nearby ones). Click a row of the table to show that target's profile and
+   elevation pattern. Points can be saved
    (stored in `localStorage` key `cdx-my`).
 4. **Ground**: average (er 13, sigma 0.005 S/m, the legacy value), wet, rock or dry sand. It applies
    to land reflections and to the flat-ground reference, so the gain isolates the relief.
@@ -117,7 +121,8 @@ The clicked point (all targets, skyline, profile, pattern, wheels) takes ~65-90 
   over large areas take minutes (the UI estimates the time and defaults to a lattice under ~6 s).
 - **Sea = elevation <= 0**: land below sea level (polders, Dead Sea shore) is treated as sea; lakes and
   rivers are land at their surface elevation.
-- **Targets**: the EU/NA/JA/VK regions are fixed. A site inside a region (EU from Brittany) gets a very
+- **Targets**: the six regions (NA, SA, EU, AF, JA, VK/ZL) are fixed lists of cities. Only the vertical 1/4 wave
+  is analysed (the horizontal dipole and long-path targets of the original were removed). A site inside a region (EU from Brittany) gets a very
   wide sector and a high take-off angle; read that row as local coverage, not DX.
 - **Model**: inherited from the original (screening only): flat-ground values come out 1-2 dB below
   NEC/EZNEC, no Es, no long path in the heat map, ground constants are typical values.

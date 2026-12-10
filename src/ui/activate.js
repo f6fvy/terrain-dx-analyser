@@ -1,5 +1,4 @@
 // Switching the active site: grid, worker, canvases, selectors, first analysis.
-import { buildTargets } from '../engine/targets.js';
 import { makeGrid } from '../engine/grid.js';
 import { state } from '../state.js';
 import { makeProjection } from '../site/projection.js';
@@ -41,7 +40,7 @@ export async function activateSite(site, grid) {
   const proj = makeProjection(site);
   const dsea = await startWorker(G); // dynamic: distance to sea is computed in the worker
   if (dsea) G.dsea = dsea;
-  state.site = site; state.proj = proj; state.TG = buildTargets(site.center);
+  state.site = site; state.proj = proj;
   state.scored = site.scored || { x0: 0, y0: 0, x1: G.W, y1: G.H };
   state.G = G; state.cellsByStride = {}; state.heatVals = null; state.sel = null; state.wheelData = {};
   setSiteStrings(site.strings);

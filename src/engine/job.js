@@ -1,7 +1,6 @@
 // Builds the analysis job sent to the worker (ported from the legacy "heat analysis" block).
 // `antenna` = {hant, base} replaces the legacy global settings object.
 import { refGain } from './core.js';
-import { SP4 } from './targets.js';
 
 export function angSamples(b, n) {
   const a = [];
@@ -20,9 +19,9 @@ export function groupFor(TG, key, f, pol, h, land) {
   const an = angSamples(o.band, 5);
   return { az, angles: an, ref: an.map(x => refGain(x, f, pol, h, land)) };
 }
-/** `land` = {er, sg} ground constants for land reflections and for the flat reference (default: average ground). */
+/** `tgt`: a target key, an array of keys (averaged), or 'ALL' (all azimuths).
+ *  `land` = {er, sg} ground constants for land reflections and for the flat reference (default: average ground). */
 export function makeJob(TG, antenna, tgt, pol, f, land) {
   const h = pol === 'H' ? antenna.hant : antenna.base;
-  const keys = tgt === 'ALL4' ? SP4 : [tgt];
-  return { f, pol, hant: antenna.hant, base: antenna.base, land, groups: keys.map(k => groupFor(TG, k, f, pol, h, land)) };
+  return { f, pol, hant: antenna.hant, base: antenna.base, land, groups: (Array.isArray(tgt) ? tgt : [tgt]).map(k => groupFor(TG, k, f, pol, h, land)) };
 }

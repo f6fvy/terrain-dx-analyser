@@ -41,7 +41,7 @@ export function renderPoiSel() {
 
 function onCtl(heatToo) {
   const S = state.S;
-  S.band = +$('band').value; S.pol = $('pol').value; S.tgt = $('tgt').value; S.hant = Math.max(1, +$('hant').value || 10); S.base = Math.max(0, +$('base').value || 0);
+  S.band = +$('band').value; S.base = Math.max(0, +$('base').value || 0);
   S.pwr = Math.max(1, +$('pwr').value || 50); S.mode = $('mode').value; S.stride = +$('stride').value || S.stride; S.ground = $('ground').value; S.opac = +$('opac').value; S.auto = $('auto').checked; saveS();
   if (heatToo) { clearTimeout(rt); rt = setTimeout(runHeat, 250); } updateEstimate(); showPoint();
 }
@@ -51,13 +51,13 @@ export function applySettingsToControls() {
   const S = state.S;
   $('ground').innerHTML = Object.entries(GROUNDS).map(([k, g]) => `<option value="${k}">${g.label} (εr ${g.er}, σ ${g.sg})</option>`).join('');
   $('band').innerHTML = BANDS.map((b, i) => `<option value="${i}">${b[0]} (${b[1]} MHz)</option>`).join('');
-  for (const k of ['band', 'pol', 'tgt', 'hant', 'base', 'pwr', 'mode', 'opac']) $(k).value = S[k];
+  for (const k of ['band', 'base', 'pwr', 'mode', 'opac']) $(k).value = S[k];
   $('ground').value = S.ground; $('auto').checked = S.auto;
   const today = new Date(); $('date').value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 }
 
 export function initControls() {
-  for (const k of ['band', 'pol', 'tgt', 'hant', 'base', 'stride', 'ground']) $(k).addEventListener('change', () => onCtl(true));
+  for (const k of ['band', 'base', 'stride', 'ground']) $(k).addEventListener('change', () => onCtl(true));
   for (const k of ['pwr', 'mode', 'date', 'rxenv', 'flat']) $(k).addEventListener('change', () => onCtl(false));
   $('bgl').addEventListener('change', () => { state.S.bg = $('bgl').value; state.S.bgSet = true; saveS(); setPickerLayer(state.S.bg === 'sat' ? 'sat' : 'osm'); updateMapAttribution(); draw(); });
   $('opac').addEventListener('input', () => { state.S.opac = +$('opac').value; saveS(); draw(); });

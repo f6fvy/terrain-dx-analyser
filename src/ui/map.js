@@ -1,6 +1,6 @@
 // Map canvas: hillshade base, imagery, heat overlay, POI markers, pan/zoom/select.
 import { D2R } from '../engine/core.js';
-import { TGN, KEYS, SP4 } from '../engine/targets.js';
+import { TGN, KEYS } from '../engine/targets.js';
 import { state } from '../state.js';
 import { $ } from './dom.js';
 import { drawTileLayer } from './tiles.js';
@@ -107,9 +107,9 @@ export function draw() {
   mx.globalAlpha = S.opac / 100; mx.imageSmoothingEnabled = view.s > 2.5; mx.drawImage(state.heat, hx, hy, hw, hh); mx.globalAlpha = 1;
   if (site.dynamic) { mx.strokeStyle = '#0f2a3d'; mx.lineWidth = 1.2; mx.setLineDash([6, 4]); mx.strokeRect(hx, hy, hw, hh); mx.setLineDash([]); }
   if (sel) {
-    const [sx, sy] = g2s(sel.x, sel.y); const keys = S.tgt === 'ALL' || S.tgt === 'ALL4' ? SP4 : [S.tgt]; const R0 = Math.min(110, Math.min(W, H) * 0.22);
+    const [sx, sy] = g2s(sel.x, sel.y); const R0 = Math.min(110, Math.min(W, H) * 0.22);
     for (const k of KEYS) {
-      const o = TG[k], on = keys.includes(k); if (o.lp && !on) continue; mx.beginPath(); mx.moveTo(sx, sy); const R = on ? R0 : R0 * 0.62;
+      const o = TG[k], on = true; mx.beginPath(); mx.moveTo(sx, sy); const R = on ? R0 : R0 * 0.62;
       mx.arc(sx, sy, R, (o.lo - 90) * D2R, (o.hi - 90) * D2R); mx.closePath(); mx.fillStyle = o.c + (on ? '50' : '22'); mx.fill(); mx.strokeStyle = o.c; mx.lineWidth = on ? 1.5 : .6; mx.stroke();
       if (on) { const a = (o.az - 90) * D2R; mx.font = '700 12px sans-serif'; mx.strokeStyle = '#fff'; mx.lineWidth = 3; const tx = sx + Math.cos(a) * (R + 8) - 10, ty = sy + Math.sin(a) * (R + 8) + 4; mx.strokeText(TGN[k], tx, ty); mx.fillStyle = o.c; mx.fillText(TGN[k], tx, ty); }
     }
