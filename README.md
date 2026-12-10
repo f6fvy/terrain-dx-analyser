@@ -8,6 +8,8 @@ absorption, auroral oval, ITU-R P.372 noise). It is a screening tool, not VOACAP
 English-only UI, all times in UTC. 100 % static: HTML + JS modules, no backend, hostable on
 GitHub Pages. Computation runs in a Web Worker.
 
+**Live site: <https://f6fvy.github.io/terrain-dx-analyser/>**
+
 Based on [Chichijima-DX-analyzer](https://github.com/ds1tuw-sudo/Chichijima-DX-analyzer) by
 ds1tuw-sudo (see Credits).
 
