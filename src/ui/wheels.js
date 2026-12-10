@@ -5,7 +5,7 @@ import { KEYS, TGN } from '../engine/targets.js';
 import { pathCalc, doy } from '../engine/propagation.js';
 import { state } from '../state.js';
 import { $, localHour } from './dom.js';
-import { t } from '../i18n/index.js';
+import { t } from '../text/index.js';
 import { ramp } from './heat.js';
 import { gainAt, cvSetup } from './point.js';
 import { sw } from './spaceweather.js';

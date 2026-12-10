@@ -6,7 +6,7 @@ import { makeJob } from '../engine/job.js';
 import { grid6 } from '../engine/geo.js';
 import { state } from '../state.js';
 import { $, esc } from './dom.js';
-import { t, getLang } from '../i18n/index.js';
+import { t } from '../text/index.js';
 import { curF } from './heat.js';
 import { drawWheels } from './wheels.js';
 
@@ -25,8 +25,8 @@ export function gainAt(st, pol, f, az, th, flat) {
 
 export function showPoint() {
   const { G, sel, S, TG } = state; if (!G || !sel) return;
-  const LG = getLang(); const st = siteObj(), f = curF(); $('myDel').hidden = !(sel.poi && sel.poi.my);
-  const nm = esc(sel.poi ? (sel.poi.my ? '★ ' + sel.poi[0] : (LG === 'ja' ? sel.poi[0] + ' · ' + sel.poi[1] : sel.poi[1] + ' · ' + sel.poi[0])) : t('sel'));
+  const st = siteObj(), f = curF(); $('myDel').hidden = !(sel.poi && sel.poi.my);
+  const nm = esc(sel.poi ? (sel.poi.my ? '★ ' + sel.poi[0] : (sel.poi[1] + ' · ' + sel.poi[0])) : t('sel'));
   const ns = st.lat >= 0 ? 'N' : 'S', ew = st.lon >= 0 ? 'E' : 'W';
   $('ptInfo').innerHTML = `<b>${nm}</b>${Math.abs(st.lat).toFixed(5)}°${ns} ${Math.abs(st.lon).toFixed(5)}°${ew} · ${t('grid')} ${grid6(st.lat, st.lon)}<br>${t('elev')} ${st.sea ? '0 m (' + t('seaW') + ')' : Math.round(st.h0) + ' m'} · ${t('dsea')} ${st.sea ? 0 : Math.round(st.ds)} m`;
   $('tblBand').textContent = `${BANDS[S.band][0]} · ${f} MHz`;

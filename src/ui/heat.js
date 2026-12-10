@@ -4,7 +4,7 @@ import { TGN } from '../engine/targets.js';
 import { makeJob } from '../engine/job.js';
 import { state } from '../state.js';
 import { $ } from './dom.js';
-import { t } from '../i18n/index.js';
+import { t } from '../text/index.js';
 import { draw } from './map.js';
 
 let worker = null, jobId = 0;

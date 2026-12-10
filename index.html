@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Terrain DX Analyser</title>
 <link rel="stylesheet" href="css/style.css">
@@ -8,23 +8,22 @@
 <header class="top">
  <h1 data-i="title">Terrain DX Analyser</h1>
  <div class="sub" id="demStatus">—</div>
- <div><button id="lgJA" class="on">日本語</button> <button id="lgEN">English</button></div>
 </header>
 
 <main class="wrap">
 <section class="mapcol">
  <div class="bar">
-  <label><span data-i="band">バンド</span><select id="band"></select></label>
-  <label><span data-i="pol">アンテナ</span><select id="pol"><option value="H" data-i="polH">水平ダイポール</option><option value="V" data-i="polV">垂直 1/4λ</option></select></label>
-  <label><span data-i="tgt">方向</span><select id="tgt"><option value="EU">EU</option><option value="EUL">EU LP</option><option value="NA">NA</option><option value="NAL">NA LP</option><option value="JA">JA</option><option value="VK">VK/ZL</option><option value="ALL4" data-i="all4">4地域平均</option><option value="ALL" data-i="all">全方向 360°</option></select></label>
-  <label><span data-i="hdip">ダイポール高 m</span><input id="hant" type="number" min="2" max="40" step="1" value="10"></label>
-  <label><span data-i="hbase">垂直 基部高 m</span><input id="base" type="number" min="0" max="10" step="0.5" value="1"></label>
-  <label><span data-i="pwr">出力 W</span><input id="pwr" type="number" min="1" max="1500" step="1" value="50"></label>
-  <label><span data-i="mode">モード</span><select id="mode"><option value="CW">CW</option><option value="SSB">SSB</option><option value="FT8">FT8</option><option value="RTTY">RTTY</option></select></label>
-  <label><span data-i="res">解析解像度</span><select id="stride"><option value="2">40 m</option><option value="3">60 m</option><option value="5">100 m</option></select></label>
-  <label><span data-i="opac">濃さ</span><input id="opac" type="range" min="0" max="100" value="80" style="width:90px;min-height:34px"></label>
-  <label><span data-i="bg">背景</span><select id="bgl"><option value="std" data-i="bgM">標準地図</option><option value="photo" data-i="bgP">航空写真</option><option value="hill" data-i="bgH">陰影図</option></select></label>
-  <label class="chk"><input id="auto" type="checkbox" checked><span data-i="auto">自動スケール</span></label>
+  <label><span data-i="band">Band</span><select id="band"></select></label>
+  <label><span data-i="pol">Antenna</span><select id="pol"><option value="H" data-i="polH">Horizontal dipole</option><option value="V" data-i="polV">Vertical 1/4λ</option></select></label>
+  <label><span data-i="tgt">Target</span><select id="tgt"><option value="EU">EU</option><option value="EUL">EU LP</option><option value="NA">NA</option><option value="NAL">NA LP</option><option value="JA">JA</option><option value="VK">VK/ZL</option><option value="ALL4" data-i="all4">Avg of 4 regions</option><option value="ALL" data-i="all">All directions 360°</option></select></label>
+  <label><span data-i="hdip">Dipole height m</span><input id="hant" type="number" min="2" max="40" step="1" value="10"></label>
+  <label><span data-i="hbase">Vertical base m</span><input id="base" type="number" min="0" max="10" step="0.5" value="1"></label>
+  <label><span data-i="pwr">Power W</span><input id="pwr" type="number" min="1" max="1500" step="1" value="50"></label>
+  <label><span data-i="mode">Mode</span><select id="mode"><option value="CW">CW</option><option value="SSB">SSB</option><option value="FT8">FT8</option><option value="RTTY">RTTY</option></select></label>
+  <label><span data-i="res">Analysis grid</span><select id="stride"><option value="2">40 m</option><option value="3">60 m</option><option value="5">100 m</option></select></label>
+  <label><span data-i="opac">Intensity</span><input id="opac" type="range" min="0" max="100" value="80" style="width:90px;min-height:34px"></label>
+  <label><span data-i="bg">Base map</span><select id="bgl"><option value="std" data-i="bgM">Standard map</option><option value="photo" data-i="bgP">Aerial photo</option><option value="hill" data-i="bgH">Hillshade</option></select></label>
+  <label class="chk"><input id="auto" type="checkbox" checked><span data-i="auto">Auto scale</span></label>
  </div>
  <div class="mapbox" id="mapbox">
   <canvas id="map"></canvas>
@@ -38,56 +37,56 @@
 
 <aside class="panel">
  <div class="card">
-  <h2><span data-i="swTitle">宇宙天気</span><small id="swStat">—</small></h2>
+  <h2><span data-i="swTitle">Space weather</span><small id="swStat">—</small></h2>
   <div class="sw">
    <label>SFI<input id="sfi" type="number" min="60" max="350" step="1" value="150"></label>
    <label>K<input id="kidx" type="number" min="0" max="9" step="0.33" value="2"></label>
    <label>A<input id="aidx" type="number" min="0" max="400" step="1" value="8"></label>
    <label>SSN<output id="ssn">—</output></label>
   </div>
-  <div class="row"><button class="btn" id="swFetch" data-i="swFetch">NOAA から更新</button>
-   <label style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="use90"><span data-i="use90">90日平均 SFI を使用</span></label>
+  <div class="row"><button class="btn" id="swFetch" data-i="swFetch">Update from NOAA</button>
+   <label style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="use90"><span data-i="use90">Use 90-day mean SFI</span></label>
    <span id="sf90"></span></div>
-  <div class="row"><label style="display:flex;gap:6px;align-items:center"><span data-i="date">日付</span><input type="date" id="date" class="btn"></label>
-   <label style="display:flex;gap:6px;align-items:center"><span data-i="rxenv">受信側ノイズ</span><select id="rxenv" class="btn"><option value="q" data-i="nq">静かな田園</option><option value="r" selected data-i="nr">田園</option><option value="s" data-i="ns">住宅地</option></select></label></div>
+  <div class="row"><label style="display:flex;gap:6px;align-items:center"><span data-i="date">Date</span><input type="date" id="date" class="btn"></label>
+   <label style="display:flex;gap:6px;align-items:center"><span data-i="rxenv">RX noise</span><select id="rxenv" class="btn"><option value="q" data-i="nq">Quiet rural</option><option value="r" selected data-i="nr">Rural</option><option value="s" data-i="ns">Residential</option></select></label></div>
  </div>
 
  <div class="card">
-  <h2><span data-i="ptTitle">選択地点</span><small data-i="clickHint">地図をクリック</small></h2>
+  <h2><span data-i="ptTitle">Selected point</span><small data-i="clickHint">click the map</small></h2>
   <div class="pt" id="ptInfo">—</div>
   <select id="poiSel" class="btn" style="width:100%;margin-top:8px"></select>
-  <div class="row"><input id="myName" class="btn" style="flex:1;min-width:120px" data-ph="myName" placeholder="名前"><button class="btn" id="mySave" data-i="mySave">この地点を保存</button><button class="btn" id="myDel" data-i="myDel" hidden>削除</button></div>
+  <div class="row"><input id="myName" class="btn" style="flex:1;min-width:120px" data-ph="myName" placeholder="Name (optional)"><button class="btn" id="mySave" data-i="mySave">Save this point</button><button class="btn" id="myDel" data-i="myDel" hidden>Delete</button></div>
  </div>
 
  <div class="card">
-  <h2><span data-i="tblTitle">方向別 地形利得</span><small id="tblBand"></small></h2>
-  <div class="scroll" style="overflow-x:auto"><table><thead><tr><th data-i="thT">方向</th><th data-i="thAz">方位</th><th class="hm" data-i="thD">距離</th><th data-i="thAng">必要仰角</th><th data-i="thHz">水平線</th><th>H dBi</th><th>H Δ</th><th>V dBi</th><th>V Δ</th></tr></thead><tbody id="tbl"></tbody></table></div>
-  <div class="cap" data-i="tblCap">dB = 同じアンテナを平坦な平均大地に置いた場合との差（必要仰角帯・方向扇形の平均）</div>
+  <h2><span data-i="tblTitle">Terrain gain by target</span><small id="tblBand"></small></h2>
+  <div class="scroll" style="overflow-x:auto"><table><thead><tr><th data-i="thT">Target</th><th data-i="thAz">Bearing</th><th class="hm" data-i="thD">Dist</th><th data-i="thAng">Takeoff</th><th data-i="thHz">Horizon</th><th>H dBi</th><th>H Δ</th><th>V dBi</th><th>V Δ</th></tr></thead><tbody id="tbl"></tbody></table></div>
+  <div class="cap" data-i="tblCap">dBi = absolute gain of the antenna at this site (ground reflection and blocking included). Δ = difference from the same antenna over flat average ground. Both are means over the takeoff band and target sector. The flat-ground value is dBi − Δ. Land reflection is damped for roughness, so flat-ground values come out 1–2 dB below NEC/EZNEC.</div>
  </div>
 
  <div class="card">
-  <h2><span data-i="geoTitle">地形と放射</span><small id="geoTgt"></small></h2>
+  <h2><span data-i="geoTitle">Terrain & radiation</span><small id="geoTgt"></small></h2>
   <div class="sw3">
-   <div><div class="cv" style="aspect-ratio:1"><canvas id="cvHz"></canvas></div><div class="cap" data-i="capHz">スカイライン（外周 0°、中心 20°）</div></div>
-   <div><div class="cv" style="aspect-ratio:1"><canvas id="cvPat"></canvas></div><div class="cap" data-i="capPat">仰角パターン：実線=この地点 / 破線=平地</div></div>
+   <div><div class="cv" style="aspect-ratio:1"><canvas id="cvHz"></canvas></div><div class="cap" data-i="capHz">Skyline (edge 0°, centre 20°)</div></div>
+   <div><div class="cv" style="aspect-ratio:1"><canvas id="cvPat"></canvas></div><div class="cap" data-i="capPat">Elevation pattern: solid = this site / dashed = flat</div></div>
   </div>
   <div class="cv" style="height:150px;margin-top:8px"><canvas id="cvProf"></canvas></div>
-  <div class="cap" data-i="capProf">目標方位の断面 0–10 km（地球曲率補正済、青=海）と必要仰角の射線</div>
+  <div class="cap" data-i="capProf">Profile toward target 0–10 km (earth-curvature corrected, blue = sea) with takeoff rays</div>
  </div>
 
  <div class="card">
-  <h2><span data-i="whTitle">伝搬ホイール（地形込み）</span><small id="whInfo"></small></h2>
-  <div class="row" style="margin:0 0 8px"><label style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="flat"><span data-i="flat">平地アンテナで比較</span></label>
-   <label style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="local"><span data-i="localLbl">Local time</span></label></div>
+  <h2><span data-i="whTitle">Propagation wheels (with terrain)</span><small id="whInfo"></small></h2>
+  <div class="row" style="margin:0 0 8px"><label style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="flat"><span data-i="flat">Compare with flat-ground antenna</span></label>
+   <label style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="local"><span data-i="localLbl">Show times in {tz}</span></label></div>
   <div class="wheels" id="wheels"></div>
   <div class="relbar"></div><div class="lb cap" style="display:flex;justify-content:space-between"><span>REL 0%</span><span>50%</span><span>100%</span></div>
-  <div class="cap" data-i="whCap">内側 160 m → 外側 6 m、上が 00 時。太線＝現在時刻、黒枠＝選択バンド。</div>
+  <div class="cap" data-i="whCap">Inner 160 m → outer 6 m, 00h at top. Thick line = now, black outline = selected band.</div>
  </div>
 
  <div class="card">
-  <h2 data-i="dataTitle">データ</h2>
+  <h2 data-i="dataTitle">Data</h2>
   <div class="cap" style="font-size:12px" data-i="attr"></div>
-  <details style="margin-top:8px;font-size:12.5px"><summary data-i="aboutT">モデルと限界</summary><div id="about"></div></details>
+  <details style="margin-top:8px;font-size:12.5px"><summary data-i="aboutT">Model & limits</summary><div id="about"></div></details>
  </div>
 </aside>
 </main>

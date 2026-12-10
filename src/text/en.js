@@ -1,4 +1,4 @@
-// Generated from legacy/index.html by tools/extract-i18n.mjs, then edited by hand.
+// UI strings (English). Originally extracted from legacy/index.html, then edited by hand.
 export default {
   band: "Band",
   pol: "Antenna",

@@ -2,7 +2,7 @@
 import { KP2AP, ssnFromSfi } from '../engine/propagation.js';
 import { state } from '../state.js';
 import { $ } from './dom.js';
-import { t } from '../i18n/index.js';
+import { t } from '../text/index.js';
 import { showPoint } from './point.js';
 
 export function sw() {

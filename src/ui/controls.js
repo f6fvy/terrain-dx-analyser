@@ -2,7 +2,7 @@
 import { BANDS } from '../engine/constants.js';
 import { state, saveS, saveMY } from '../state.js';
 import { $, esc } from './dom.js';
-import { t, getLang } from '../i18n/index.js';
+import { t } from '../text/index.js';
 import { draw, allPts } from './map.js';
 import { runHeat, paintHeat } from './heat.js';
 import { showPoint } from './point.js';
@@ -10,8 +10,8 @@ import { showPoint } from './point.js';
 let rt = null;
 
 export function renderPoiSel() {
-  const { sel, MY, site } = state, LG = getLang(), POI = site.poi;
-  const nm = p => LG === 'ja' ? `${p[0]}（${p[1]}）` : `${p[1]} · ${p[0]}`;
+  const { sel, MY, site } = state, POI = site.poi;
+  const nm = p => `${p[1]} · ${p[0]}`;
   const grp = [['pk', 'grpPk'], ['vw', 'grpVw'], ['cs', 'grpCs'], ['cp', 'grpCp']];
   let h = `<option value="">${t('goto')}</option>`;
   if (MY.length) h += `<optgroup label="${t('grpMy')}">` + MY.map((m, i) => `<option value="m${i}">★ ${esc(m.n || '—')} (${m.lat.toFixed(4)}, ${m.lon.toFixed(4)})</option>`).join('') + '</optgroup>';

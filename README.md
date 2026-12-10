@@ -3,7 +3,7 @@
 Browser-only terrain-gain screening tool for amateur radio (HF) antenna sites: it estimates
 the terrain gain (dB, versus the same antenna over flat average ground) toward EU, NA, JA
 and VK/ZL, and shows a simplified propagation "wheel" (foF2, D-layer absorption, auroral
-oval, ITU-R P.372 noise). It is a screening tool, not VOACAP or NEC. Japanese/English UI.
+oval, ITU-R P.372 noise). It is a screening tool, not VOACAP or NEC. English-only UI.
 
 Status: **step 1 (refactor) done**: the single-file Chichijima app is split into ES
 modules driven by a `SITE` config. Step 2 (any location on Earth) is in progress, see
@@ -32,12 +32,12 @@ src/site/              site configuration
   chichijima.js        the SITE object (bbox, centre, RES, projection, tz, POI, DEM, imagery)
   projection.js        grid <-> lat/lon (linear = legacy; Mercator comes in step 2)
   loader.js            DEM loader
-src/i18n/              ja/en strings (+ per-site strings in the SITE object)
+src/text/              UI strings (English) + per-site strings from the SITE object
 src/ui/                map, heat map, controls, space weather, point detail, wheels
 data/chichijima/       DEM (gzip Int16) and GSI imagery extracted from the legacy file
 legacy/index.html      original, unmodified (reference and regression baseline)
 test/regression.mjs    new modules vs. legacy
-tools/                 one-off scripts used to split the legacy file
+tools/                 one-off scripts used to split the legacy file (kept for provenance)
 docs/edge-audit.md     behaviour of ray profiles at the grid edges
 ```
 
@@ -45,6 +45,9 @@ docs/edge-audit.md     behaviour of ray profiles at the grid edges
 Everything that was hardcoded for Chichijima is read from it: `bbox`, `center`, `res`
 (metres per cell), `projection`, `tz` (`{offset, label}`), `fitBox`, `dem`, `basemaps`,
 `hires`, `poi`, `strings` (title, attribution, terrain text), `attribution`.
+
+The UI is English only (the original ja/en switch was dropped on purpose). The Japanese
+local names of the Chichijima points of interest are kept as secondary labels.
 
 ## Tests
 ```

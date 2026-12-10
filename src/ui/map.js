@@ -3,7 +3,6 @@ import { D2R } from '../engine/core.js';
 import { TGN, KEYS, SP4 } from '../engine/targets.js';
 import { state, } from '../state.js';
 import { $ } from './dom.js';
-import { getLang } from '../i18n/index.js';
 
 const mc = () => $('map');
 let mx = null, dpr = 1;
@@ -95,7 +94,6 @@ export function draw() {
     mx.strokeStyle = '#fff'; mx.lineWidth = 4; mx.beginPath(); mx.arc(sx, sy, 7, 0, 7); mx.stroke(); mx.strokeStyle = '#0f2a3d'; mx.lineWidth = 2; mx.beginPath(); mx.arc(sx, sy, 7, 0, 7); mx.stroke(); mx.beginPath(); mx.moveTo(sx - 13, sy); mx.lineTo(sx + 13, sy); mx.moveTo(sx, sy - 13); mx.lineTo(sx, sy + 13); mx.stroke();
   }
   mx.font = '12px "IBM Plex Sans JP","Hiragino Sans",sans-serif'; mx.lineJoin = 'round'; const boxes = [];
-  const LG = getLang();
   const pts = allPts().sort((a, b) => KORDER[a[2]] - KORDER[b[2]]);
   for (const p of pts) {
     const [sx, sy] = g2s(p.gx, p.gy); if (sx < -60 || sy < -20 || sx > W + 60 || sy > H + 20) continue; const k = p[2];
@@ -105,7 +103,7 @@ export function draw() {
     else if (k === 'my') { for (let i = 0; i < 10; i++) { const r = i % 2 ? 3 : 7, a = -Math.PI / 2 + i * Math.PI / 5; mx.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r); } mx.closePath(); }
     else if (k === 'cp') { mx.rect(sx - 3.5, sy - 3.5, 7, 7); } else mx.arc(sx, sy, 3.8, 0, 7);
     mx.stroke(); mx.fill();
-    const lab = LG === 'ja' ? p[0] : p[1].replace(/ \(.*\)$/, ''), tw = mx.measureText(lab).width, bx = [sx + 8, sy - 8, sx + 10 + tw, sy + 6];
+    const lab = p[1].replace(/ \(.*\)$/, ''), tw = mx.measureText(lab).width, bx = [sx + 8, sy - 8, sx + 10 + tw, sy + 6];
     if (boxes.some(q => !(bx[2] < q[0] || bx[0] > q[2] || bx[3] < q[1] || bx[1] > q[3]))) continue; boxes.push(bx);
     mx.strokeStyle = '#ffffffe6'; mx.lineWidth = 3.2; mx.strokeText(lab, sx + 8, sy + 4); mx.fillStyle = '#14202b'; mx.fillText(lab, sx + 8, sy + 4);
   }
