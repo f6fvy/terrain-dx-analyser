@@ -88,10 +88,13 @@ node tools/benchmark.mjs       # timings on real tiles, writes docs/benchmark.md
   lat/lon <-> grid, targets, ray profiles, ~9700 terrain-gain combinations, ~4750 propagation
   combinations). Result: **identical to legacy (max difference 0)**. The new ground parameter
   defaults to the legacy constants.
-  This test is **local only**: it needs the original `index.html` and the Chichijima data, which are not part of
-  this repository (the original embeds GSI map data, see below). To run it, put the original file in `legacy/`
-  (from [the upstream repository](https://github.com/ds1tuw-sudo/Chichijima-DX-analyzer)) and its extracted data in
-  `data/chichijima/` and `src/site/chichijima*.js`; without them the test is skipped.
+  This test is **local only** and was run against upstream commit `f41785a` of
+  [the Chichijima-DX-analyzer repository](https://github.com/ds1tuw-sudo/Chichijima-DX-analyzer), the last version
+  whose `index.html` embedded its elevation and map data (3.68 MB). The upstream author has since changed the app to
+  download the GSI tiles when it runs, so the current upstream file no longer contains that data and the DEM-decoding
+  step of the test does not apply to it. The test needs that older file in `legacy/` (get it from the upstream history),
+  plus the Chichijima data extracted from it in `data/chichijima/` and `src/site/chichijima*.js`; neither is part of
+  this repository, because they contain GSI map data. Without them the test is skipped.
 - `test/dynamic.mjs`: tile maths against the standard slippy-map formula, Terrarium decoding, grid
   assembly, Mercator projection (incl. antimeridian), engine sanity on synthetic terrain (flat land ~ 0 dB,
   ridge in the EU direction costs gain), and real tiles for Brittany (centre 287 m, summit of the
@@ -156,9 +159,10 @@ The clicked point (all targets, skyline, profile, pattern, wheels) takes ~65-90 
 - **Base maps**: (c) [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors; satellite
   imagery (c) Esri, Maxar, Earthstar Geographics, and the GIS User Community.
 - **Space weather** (SFI, K, A): [NOAA Space Weather Prediction Center](https://www.swpc.noaa.gov/).
-- **Original Chichijima app**: its embedded elevation, aerial photo and map data come from the Geospatial
-  Information Authority of Japan (GSI tiles). They are not distributed in this repository; see the upstream
-  README for the GSI conditions. This app is not made or endorsed by GSI.
+- **Original Chichijima app**: its elevation, aerial photo and map data come from the Geospatial Information
+  Authority of Japan (GSI tiles). Older versions embedded copies of them; the current upstream version downloads the
+  tiles at run time. None of that data is distributed in this repository; see the upstream README for the GSI
+  conditions. This app is not made or endorsed by GSI.
 
 ## Credits
 Based on [Chichijima-DX-analyzer](https://github.com/ds1tuw-sudo/Chichijima-DX-analyzer) by
