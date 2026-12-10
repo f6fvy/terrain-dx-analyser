@@ -44,7 +44,7 @@ docs/edge-audit.md     behaviour of ray profiles at the grid edges
 ### The `SITE` object
 Everything that was hardcoded for Chichijima is read from it: `bbox`, `center`, `res`
 (metres per cell), `projection`, `fitBox`, `dem`, `basemaps`,
-`hires`, `poi`, `strings` (title, attribution, terrain text), `attribution`.
+`hires`, `poi`, `strings` (attribution, terrain text), `attribution`.
 
 The UI is English only (the original ja/en switch was dropped on purpose). The Japanese
 local names of the Chichijima points of interest are kept as secondary labels.

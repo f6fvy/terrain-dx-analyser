@@ -1,5 +1,6 @@
 // UI strings (English). Originally extracted from legacy/index.html, then edited by hand.
 export default {
+  title: "Terrain DX Analyser",
   band: "Band",
   pol: "Antenna",
   polH: "Horizontal dipole",
