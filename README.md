@@ -128,6 +128,17 @@ The clicked point (all targets, skyline, profile, pattern, wheels) takes ~65-90 
   wide sector and a high take-off angle; read that row as local coverage, not DX.
 - **Model**: inherited from the original (screening only): flat-ground values come out 1-2 dB below
   NEC/EZNEC, no Es, no long path in the heat map, ground constants are typical values.
+- **Not HFTA**: this tool ranks places, it does not design an antenna system for a chosen site. For each
+  azimuth and take-off angle it finds where a ray going down from the antenna first meets the terrain and
+  computes one ground reflection there (Fresnel coefficients for the chosen ground or sea, corrected for
+  the local slope), plus an approximate knife-edge-style loss when the horizon blocks the angle (capped at
+  30 dB). The antenna is an ideal vertical 1/4 wave (analytic pattern, approximate radial loss); there is
+  no Yagi, stack, or antenna-pattern file, and no comparison of mast heights or configurations. HFTA
+  (distributed with the ARRL Antenna Book) works on a terrain profile for one chosen azimuth, with a more
+  detailed ray-based treatment of reflection and diffraction along it and real antenna patterns, so it is
+  the right tool once a site is chosen. The values here have not been compared with HFTA or NEC beyond
+  the 1-2 dB flat-ground offset above; use them to choose where to look, then check the short list with
+  HFTA or NEC. This description of HFTA is from general knowledge, not from running it.
 - **Base maps**: OpenStreetMap tiles are for interactive viewing only (their usage policy forbids bulk
   downloads, so they are not cached offline). Esri imagery is subject to Esri's terms.
 - **Not implemented**: GSI DEM10B as an alternative source for Japan (optional in the brief);
