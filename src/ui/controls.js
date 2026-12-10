@@ -52,6 +52,7 @@ export function applySettingsToControls() {
   $('ground').innerHTML = Object.entries(GROUNDS).map(([k, g]) => `<option value="${k}">${g.label} (εr ${g.er}, σ ${g.sg})</option>`).join('');
   $('band').innerHTML = BANDS.map((b, i) => `<option value="${i}">${b[0]} (${b[1]} MHz)</option>`).join('');
   for (const k of ['band', 'base', 'pwr', 'mode', 'opac']) $(k).value = S[k];
+  $('secMode').value = S.secMode === 'abs' ? 'abs' : 'adv';
   $('ground').value = S.ground; $('auto').checked = S.auto;
   const today = new Date(); $('date').value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 }
@@ -60,6 +61,7 @@ export function initControls() {
   for (const k of ['band', 'base', 'stride', 'ground']) $(k).addEventListener('change', () => onCtl(true));
   for (const k of ['pwr', 'mode', 'date', 'rxenv', 'flat']) $(k).addEventListener('change', () => onCtl(false));
   $('bgl').addEventListener('change', () => { state.S.bg = $('bgl').value; state.S.bgSet = true; saveS(); setPickerLayer(state.S.bg === 'sat' ? 'sat' : 'osm'); updateMapAttribution(); draw(); });
+  $('secMode').addEventListener('change', () => { state.S.secMode = $('secMode').value; saveS(); draw(); });
   $('opac').addEventListener('input', () => { state.S.opac = +$('opac').value; saveS(); draw(); });
   $('auto').addEventListener('change', () => { state.S.auto = $('auto').checked; saveS(); paintHeat(); });
   $('poiSel').addEventListener('change', e => {

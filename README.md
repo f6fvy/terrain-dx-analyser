@@ -27,7 +27,7 @@ No build step, no dependencies.
    A link such as `/#48.3512,-3.9640,3` (lat, lon, tiles across) opens a location directly.
 2. **Heat map** (map): terrain gain for the chosen band, antenna, target and ground, on a coarse
    lattice (*Analysis grid* shows the spacing, the number of cells and the estimated time).
-3. **Click** inside the dashed area: full-resolution analysis of that point (table per target,
+3. **Click** inside the dashed area (the "Sectors show" menu chooses whether the map sectors show terrain gain or antenna gain): full-resolution analysis of that point (table per target,
    skyline, take-off profile, elevation pattern, propagation wheels). Target bearings, sector widths,
    distances and take-off bands are recomputed from the clicked point (they move little for distant
    regions, noticeably for nearby ones). Click a row of the table to show that target's profile and

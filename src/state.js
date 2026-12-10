@@ -29,7 +29,7 @@ export const state = {
   MY: [],            // user-saved points (localStorage 'cdx-my')
   sf90: null,        // 90-day mean SFI
   wheelData: {},
-  S: { band: 5, pol: 'V', tgt: 'ALL', hant: 10, base: 1, pwr: 50, mode: 'CW', stride: 2, opac: 70, auto: true, bg: 'std', ground: 'average' },
+  S: { band: 5, pol: 'V', tgt: 'ALL', hant: 10, base: 1, pwr: 50, mode: 'CW', stride: 2, opac: 70, auto: true, bg: 'std', ground: 'average', secMode: 'adv' },
 };
 
 export function loadSettings() {
