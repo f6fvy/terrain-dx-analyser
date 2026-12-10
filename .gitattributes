@@ -1,0 +1,6 @@
+* text=auto eol=lf
+# the original is kept byte for byte
+legacy/** -text
+*.webp binary
+*.gz binary
+*.png binary
