@@ -1,6 +1,6 @@
-# Audit: ray profiles at the grid edges (legacy/index.html)
+# Audit: ray profiles at the grid edges (original app)
 
-Source: `getProf()` in the `core` script of `legacy/index.html`.
+Source: `getProf()` in the `core` script of the original app's `index.html` (upstream repository).
 
 ## Behaviour
 - Rays are sampled at `STEPS` (20 m steps to 1 km, 50 m to 4 km, 150 m to 12 km,

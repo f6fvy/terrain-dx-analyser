@@ -8,6 +8,11 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const need = ['legacy/index.html', 'src/site/chichijima.js', 'data/chichijima/dem.i16.gz'];
+if (need.some(f => !fs.existsSync(path.join(root, f)))) {
+  console.log('SKIP regression: the original app and the Chichijima data are not in this repository (see README, "Tests").');
+  process.exit(0);
+}
 const html = fs.readFileSync(path.join(root, 'legacy/index.html'), 'utf8');
 
 const between = (a, b, from = 0) => {

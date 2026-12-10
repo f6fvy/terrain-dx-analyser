@@ -3,6 +3,14 @@ node_modules/
 .scratch/
 .claude/
 
+# GSI-derived data of the original app and what depends on it: kept locally, not published
+legacy/
+data/chichijima/
+src/site/chichijima*.js
+src/site/index.js
+src/site/loader.js
+tools/extract-assets.mjs
+
 # editors / OS
 .vscode/
 .idea/

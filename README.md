@@ -68,35 +68,35 @@ src/engine/            pure code, no DOM (worker, Node tests)
   propagation.js       foF2, absorption, noise, REL
   geo.js, grid.js      great circle, locator, distance to sea, DEM decoding
 src/site/
-  chichijima.js        the embedded Chichijima SITE (regression fixture only) (bbox, centre, res, projection, POI, DEM, imagery)
   dynamic.js           builds a SITE for any location from a tile plan; tile layer definitions
-  projection.js        grid <-> lat/lon (linear = legacy sample; Mercator = dynamic)
+  projection.js        grid <-> lat/lon (Mercator for the dynamic mode; a linear mapping for the original fixed grid)
   tilestore.js         IndexedDB tile cache, download with retries, browser PNG decoding
-  loader.js            embedded DEM loader
 src/text/              UI strings (English) + per-site strings from the SITE object
 src/ui/                map, world map, location, heat map, controls, space weather, point detail, wheels
-data/chichijima/       Chichijima DEM (gzip Int16) and GSI imagery, regression fixture
-legacy/index.html      original, unmodified (reference and regression baseline)
-test/                  regression.mjs (vs legacy), dynamic.mjs (tiles, projection, engine, live tiles)
-tools/                 serve.mjs, benchmark.mjs, one-off migration scripts
+test/                  regression.mjs (vs the original app, local only), dynamic.mjs (tiles, projection, engine, live tiles)
+tools/                 serve.mjs, benchmark.mjs
 docs/                  edge-audit.md, benchmark.md
 ```
 
 ## Tests and benchmark
 ```
-npm test                       # regression vs legacy + dynamic-mode tests (live tiles if online)
+npm test                       # regression vs the original app (if present locally) + dynamic-mode tests (live tiles if online)
 node tools/benchmark.mjs       # timings on real tiles, writes docs/benchmark.md
 ```
-- `test/regression.mjs` cuts the engine and model code out of `legacy/index.html`, runs it in a Node
+- `test/regression.mjs` cuts the engine and model code out of the original app's `index.html`, runs it in a Node
   `vm` sandbox and compares it with the new modules on the same inputs (DEM decode, distance to sea,
   lat/lon <-> grid, targets, ray profiles, ~9700 terrain-gain combinations, ~4750 propagation
   combinations). Result: **identical to legacy (max difference 0)**. The new ground parameter
   defaults to the legacy constants.
+  This test is **local only**: it needs the original `index.html` and the Chichijima data, which are not part of
+  this repository (the original embeds GSI map data, see below). To run it, put the original file in `legacy/`
+  (from [the upstream repository](https://github.com/ds1tuw-sudo/Chichijima-DX-analyzer)) and its extracted data in
+  `data/chichijima/` and `src/site/chichijima*.js`; without them the test is skipped.
 - `test/dynamic.mjs`: tile maths against the standard slippy-map formula, Terrarium decoding, grid
   assembly, Mercator projection (incl. antimeridian), engine sanity on synthetic terrain (flat land ~ 0 dB,
   ridge in the EU direction costs gain), and real tiles for Brittany (centre 287 m, summit of the
   area 379 m for Roc'h Trevezel 384 m). Browser PNG decoding was checked bit-for-bit against the Node decoder.
-- Test sites: Chichijima (regression), Monts d'Arree in Brittany (48.351, -3.964, hills), Chamonix
+- Test sites: Chichijima (regression, local), Monts d'Arree in Brittany (48.351, -3.964, hills), Chamonix
   (45.92, 6.87, mountains), Mont-Saint-Michel bay (48.636, -1.511, flat coast).
 
 Benchmark summary (Intel i5-10600, one thread = one worker; job: 4-region average, horizontal
@@ -145,13 +145,12 @@ The clicked point (all targets, skyline, profile, pattern, wheels) takes ~65-90 
 - **Base maps**: (c) [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors; satellite
   imagery (c) Esri, Maxar, Earthstar Geographics, and the GIS User Community.
 - **Space weather** (SFI, K, A): [NOAA Space Weather Prediction Center](https://www.swpc.noaa.gov/).
-- **Chichijima test data** (not shown on the page, used by the regression test): elevation (DEM10B), aerial photo and map from the Geospatial Information
-  Authority of Japan (GSI tiles), processed (reprojection, cropping, hillshading, analysis). This app is
-  not made or endorsed by GSI.
+- **Original Chichijima app**: its embedded elevation, aerial photo and map data come from the Geospatial
+  Information Authority of Japan (GSI tiles). They are not distributed in this repository; see the upstream
+  README for the GSI conditions. This app is not made or endorsed by GSI.
 
 ## Credits
 Based on [Chichijima-DX-analyzer](https://github.com/ds1tuw-sudo/Chichijima-DX-analyzer) by
 ds1tuw-sudo (DS1TUW), which is released under the MIT License. This project is a derived work: the engine,
 terrain model and propagation model come from that code, reorganised into modules and extended. The original
-copyright notice is kept in `LICENSE`, as the MIT License requires, and the original file is kept unmodified in
-`legacy/index.html`. Code in this repository is MIT licensed (see `LICENSE`).
+copyright notice is kept in `LICENSE`, as the MIT License requires, and the original is available in the upstream repository. Code in this repository is MIT licensed (see `LICENSE`).
