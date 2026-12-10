@@ -5,6 +5,7 @@ let tgKey = '', tgVal = null;
 export const state = {
   site: null,        // active SITE config
   proj: null,        // {ll2g, g2ll}
+  tgtGain: {},       // {key: {abs, adv}} antenna gain (dBi) and terrain gain (dB) toward each target at the selected point
   viewTgt: 'EU',     // target shown in the profile / elevation diagrams (click a row of the table)
   /** Targets (bearing, sector, distance, take-off band) as seen from the selected point (site centre when none). */
   get TG() {

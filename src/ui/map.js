@@ -108,10 +108,13 @@ export function draw() {
   if (site.dynamic) { mx.strokeStyle = '#0f2a3d'; mx.lineWidth = 1.2; mx.setLineDash([6, 4]); mx.strokeRect(hx, hy, hw, hh); mx.setLineDash([]); }
   if (sel) {
     const [sx, sy] = g2s(sel.x, sel.y); const R0 = Math.min(110, Math.min(W, H) * 0.22);
+    // sector length = antenna gain toward the target (dBi): the best direction reaches R0, the worst about 25 % of it
+    const tg = state.tgtGain, gv = KEYS.map(k => tg[k] && tg[k].abs).filter(v => v != null), gmax = Math.max(...gv), gmin = Math.min(Math.min(...gv), gmax - 6);
+    const rad = k => tg[k] && gv.length ? R0 * (0.25 + 0.75 * (tg[k].abs - gmin) / (gmax - gmin)) : R0 * 0.6;
     for (const k of KEYS) {
-      const o = TG[k], on = true; mx.beginPath(); mx.moveTo(sx, sy); const R = on ? R0 : R0 * 0.62;
+      const o = TG[k], on = true; mx.beginPath(); mx.moveTo(sx, sy); const R = rad(k);
       mx.arc(sx, sy, R, (o.lo - 90) * D2R, (o.hi - 90) * D2R); mx.closePath(); mx.fillStyle = o.c + (on ? '50' : '22'); mx.fill(); mx.strokeStyle = o.c; mx.lineWidth = on ? 1.5 : .6; mx.stroke();
-      if (on) { const a = (o.az - 90) * D2R; mx.font = '700 12px sans-serif'; mx.strokeStyle = '#fff'; mx.lineWidth = 3; const tx = sx + Math.cos(a) * (R + 8) - 10, ty = sy + Math.sin(a) * (R + 8) + 4; mx.strokeText(TGN[k], tx, ty); mx.fillStyle = o.c; mx.fillText(TGN[k], tx, ty); }
+      if (on) { const a = (o.az - 90) * D2R; mx.font = '700 12px sans-serif'; mx.strokeStyle = '#fff'; mx.lineWidth = 3; const tx = sx + Math.cos(a) * (R + 8) - 10, ty = sy + Math.sin(a) * (R + 8) + 4; const lab = TGN[k] + (tg[k] ? ' ' + tg[k].abs.toFixed(1) : ''); mx.strokeText(lab, tx, ty); mx.fillStyle = o.c; mx.fillText(lab, tx, ty); }
     }
     mx.strokeStyle = '#fff'; mx.lineWidth = 4; mx.beginPath(); mx.arc(sx, sy, 7, 0, 7); mx.stroke(); mx.strokeStyle = '#0f2a3d'; mx.lineWidth = 2; mx.beginPath(); mx.arc(sx, sy, 7, 0, 7); mx.stroke(); mx.beginPath(); mx.moveTo(sx - 13, sy); mx.lineTo(sx + 13, sy); mx.moveTo(sx, sy - 13); mx.lineTo(sx, sy + 13); mx.stroke();
   }

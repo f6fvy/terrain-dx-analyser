@@ -31,7 +31,7 @@ export function showPoint() {
   const ns = st.lat >= 0 ? 'N' : 'S', ew = st.lon >= 0 ? 'E' : 'W';
   $('ptInfo').innerHTML = `<b>${nm}</b>${Math.abs(st.lat).toFixed(5)}°${ns} ${Math.abs(st.lon).toFixed(5)}°${ew} · ${t('grid')} ${grid6(st.lat, st.lon)}<br>${t('elev')} ${st.sea ? '0 m (' + t('seaW') + ')' : Math.round(st.h0) + ' m'} · ${t('dsea')} ${st.sea ? '0 m' : st.ds >= 65535 ? '> 65 km' : Math.round(st.ds) + ' m'}`;
   $('tblBand').textContent = `${BANDS[S.band][0]} · ${f} MHz`;
-  const rows = []; const Ah = st.h0 + S.base;
+  const rows = []; const Ah = st.h0 + S.base; state.tgtGain = {};
   for (const k of KEYS) {
     const o = TG[k]; let hzmax = -90;
     for (let a = o.lo; a <= o.hi + 0.01; a += 5) { getProf(G, sel.x, sel.y, a, HhB, SsB); hzmax = Math.max(hzmax, horizonDeg(HhB, Ah)); }
@@ -39,6 +39,7 @@ export function showPoint() {
     const adv = cellAdv(G, sel.x, sel.y, makeJob(TG, S, k, 'V', f, land), HhB, SsB);
     const absJ = makeJob(TG, S, k, 'V', f, land); absJ.groups.forEach(g => g.ref = g.ref.map(() => 0));
     const abs = cellAdv(G, sel.x, sel.y, absJ, HhB, SsB);
+    state.tgtGain[k] = { abs, adv };
     rows.push(`<tr data-k="${k}" class="${k === curTgtKey() ? 'cur' : ''}"><td style="color:${o.c};font-weight:700">${TGN[k]}</td><td>${Math.round(o.lo + 360) % 360}–${Math.round(o.hi + 360) % 360}°</td><td class="hm">${Math.round(o.dist).toLocaleString()} km</td><td>${o.band[0].toFixed(0)}–${o.band[1].toFixed(0)}°</td><td>${hzmax.toFixed(1)}°</td><td><b>${abs.toFixed(1)}</b></td><td class="${cl(adv)}">${adv > 0 ? '+' : ''}${adv.toFixed(1)}</td></tr>`);
   }
   $('tbl').innerHTML = rows.join('');
