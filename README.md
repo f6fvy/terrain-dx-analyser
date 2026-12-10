@@ -151,6 +151,7 @@ The clicked point (all targets, skyline, profile, pattern, wheels) takes ~65-90 
 
 ## Credits
 Based on [Chichijima-DX-analyzer](https://github.com/ds1tuw-sudo/Chichijima-DX-analyzer) by
-ds1tuw-sudo, reused and adapted with the author's permission. The original is kept unmodified in
-`legacy/index.html`. The original author has confirmed that the MIT license applies to this derived work.
-Code in this repository is MIT licensed (see `LICENSE`).
+ds1tuw-sudo (DS1TUW), which is released under the MIT License. This project is a derived work: the engine,
+terrain model and propagation model come from that code, reorganised into modules and extended. The original
+copyright notice is kept in `LICENSE`, as the MIT License requires, and the original file is kept unmodified in
+`legacy/index.html`. Code in this repository is MIT licensed (see `LICENSE`).
