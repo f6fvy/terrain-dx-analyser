@@ -1,0 +1,12 @@
+{
+  "name": "terrain-dx-analyser",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser-only terrain-gain screening tool for amateur radio antenna sites",
+  "license": "MIT",
+  "scripts": {
+    "serve": "python -m http.server 8080",
+    "test": "node test/regression.mjs"
+  }
+}

@@ -26,9 +26,10 @@ Source: `getProf()` in the `core` script of `legacy/index.html`.
    propagates inside the grid, so it assumes no sea outside for land cells near the edge
    (the opposite assumption to `getProf`). Harmless on Chichijima, wrong elsewhere.
 
-## Decisions for the refactor
-- Step 1 keeps the legacy behaviour for the default Chichijima site (needed for the
-  regression check) via a `SITE.outside` setting: `'sea'` (legacy).
+## Decisions
+- Step 1 keeps the legacy behaviour unchanged (outside the grid = open sea at 0 m): it is
+  correct for Chichijima and required for the bit-for-bit regression check
+  (`npm test`, see README).
 - Step 2 (dynamic mode) loads a terrain buffer of about 25 km around the scored area, so
-  no scored cell has a ray leaving the grid; beyond the buffer the grid edge is clamped
-  (ray stops) instead of inventing sea.
+  no scored cell has a ray leaving the grid. Beyond the buffer the grid edge is clamped
+  (ray stops) instead of inventing sea, and `distSea` gets the same treatment.
