@@ -20,13 +20,16 @@
   <label><span data-i="hbase">Vertical base m</span><input id="base" type="number" min="0" max="10" step="0.5" value="1"></label>
   <label><span data-i="pwr">Power W</span><input id="pwr" type="number" min="1" max="1500" step="1" value="50"></label>
   <label><span data-i="mode">Mode</span><select id="mode"><option value="CW">CW</option><option value="SSB">SSB</option><option value="FT8">FT8</option><option value="RTTY">RTTY</option></select></label>
-  <label><span data-i="res">Analysis grid</span><select id="stride"><option value="2">40 m</option><option value="3">60 m</option><option value="5">100 m</option></select></label>
+  <label><span>Ground</span><select id="ground"></select></label>
+  <label><span data-i="res">Analysis grid</span><select id="stride"></select><small id="strideInfo" class="hint"></small></label>
   <label><span data-i="opac">Intensity</span><input id="opac" type="range" min="0" max="100" value="80" style="width:90px;min-height:34px"></label>
   <label><span data-i="bg">Base map</span><select id="bgl"><option value="std" data-i="bgM">Standard map</option><option value="photo" data-i="bgP">Aerial photo</option><option value="hill" data-i="bgH">Hillshade</option></select></label>
   <label class="chk"><input id="auto" type="checkbox" checked><span data-i="auto">Auto scale</span></label>
  </div>
  <div class="mapbox" id="mapbox">
   <canvas id="map"></canvas>
+  <canvas id="pick" style="display:none"></canvas>
+  <div id="pickHint" style="display:none">Click the map to choose the location, then press “Analyse this location”.</div>
   <div id="loading"><div id="ldText">…</div><div class="pb"><i id="ldBar"></i></div><div id="ldBtns"></div></div>
   <div class="zoom"><button id="zin" aria-label="zoom in">+</button><button id="zout" aria-label="zoom out">−</button><button id="zfit" aria-label="fit">⤢</button></div>
   <div id="busy"></div>
@@ -36,6 +39,18 @@
 </section>
 
 <aside class="panel">
+ <div class="card" id="locCard">
+  <h2><span>Location</span><small id="locSrc">Chichijima sample</small></h2>
+  <div class="loc">
+   <label>Latitude<input id="lat" type="text" inputmode="decimal" autocomplete="off" value="48.35123"></label>
+   <label>Longitude<input id="lon" type="text" inputmode="decimal" autocomplete="off" value="-3.96400"></label>
+   <label class="wide">Analysed area<select id="areaSel"></select></label>
+  </div>
+  <div class="row"><button class="btn" id="pickBtn">Pick on world map</button><button class="btn primary" id="goBtn">Analyse this location</button><button class="btn" id="offlineBtn" title="Stores the elevation tiles of this area in the browser so it can be analysed offline">Download for offline use</button><button class="btn" id="sampleBtn">Chichijima sample</button></div>
+  <div class="cap" id="locInfo"></div>
+  <div class="cap warn" id="locWarn"></div>
+ </div>
+
  <div class="card">
   <h2><span data-i="swTitle">Space weather</span><small id="swStat">—</small></h2>
   <div class="sw">
@@ -84,7 +99,8 @@
 
  <div class="card">
   <h2 data-i="dataTitle">Data</h2>
-  <div class="cap" style="font-size:12px" data-i="attr"></div>
+  <div class="cap" style="font-size:12px" data-i="attr" data-html></div>
+  <div class="row"><button class="btn" id="cacheClear">Clear tile cache</button><span id="cacheInfo"></span></div>
   <details style="margin-top:8px;font-size:12.5px"><summary data-i="aboutT">Model & limits</summary><div id="about"></div></details>
  </div>
 </aside>

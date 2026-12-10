@@ -1,52 +1,26 @@
-// Application bootstrap: wires the site config, i18n, UI modules and the engine together.
-import { buildTargets } from './engine/targets.js';
-import { makeGrid } from './engine/grid.js';
+// Application bootstrap: settings, UI modules, then either the shared location (#lat,lon,N)
+// or the embedded Chichijima sample.
 import { state, loadSettings } from './state.js';
 import { DEFAULT_SITE } from './site/index.js';
-import { makeProjection } from './site/projection.js';
-import { loadDem } from './site/loader.js';
-import { setSiteStrings, t, aboutHtml } from './text/index.js';
-import { $ } from './ui/dom.js';
-import { initMap, buildBase, loadBasemaps, fit, draw, placePoi, setSelectHandler } from './ui/map.js';
-import { runHeat, drawLegend } from './ui/heat.js';
-import { initControls, applySettingsToControls, renderPoiSel } from './ui/controls.js';
+import { setSiteStrings } from './text/index.js';
+import { initMap, setSelectHandler } from './ui/map.js';
+import { initControls, applySettingsToControls, setRelocateHandler } from './ui/controls.js';
 import { initSpaceWeather, fetchSW } from './ui/spaceweather.js';
 import { showPoint, siteObj } from './ui/point.js';
 import { initWheels, drawWheels } from './ui/wheels.js';
-
-function ld(text) { $('loading').style.display = 'flex'; $('ldText').textContent = text; }
-
-function updateStatus() {
-  const { G, site } = state; let n = 0; for (let i = 0; i < G.sea.length; i++) if (!G.sea[i]) n++;
-  $('demStatus').textContent = t('demEmb') + ` · ${G.W}×${G.H} · ${(n * site.res * site.res / 1e6).toFixed(1)} km²`;
-}
-
-function applyText() {
-  document.title = t('title');
-  document.querySelectorAll('[data-i]').forEach(e => { e.textContent = t(e.dataset.i); });
-  document.querySelectorAll('[data-ph]').forEach(e => { e.placeholder = t(e.dataset.ph); });
-  $('about').innerHTML = aboutHtml();
-  const a = state.site.attribution; $('attr').innerHTML = `<a href="${a.href}" target="_blank" rel="noopener" style="color:inherit">${a.text}</a>`;
-  renderPoiSel(); if (state.G) { updateStatus(); drawLegend(); showPoint(); draw(); }
-}
-
-async function loadSite(site) {
-  state.site = site; state.proj = makeProjection(site); state.TG = buildTargets(site.center);
-  setSiteStrings(site.strings);
-  loadBasemaps(); applyText(); ld(t('ldEmb'));
-  let dem;
-  try { dem = await loadDem(site); } catch (e) { ld(e.code === 'noDS' ? t('noDS') : t('ldFail')); console.error(e); return; }
-  state.G = makeGrid(dem, site.res); state.cellsByStride = {}; placePoi();
-  buildBase(); fit(); $('loading').style.display = 'none'; updateStatus();
-  if (!state.sel) { const p = site.poi[0]; state.sel = { x: p.gx, y: p.gy, poi: p }; }
-  renderPoiSel(); runHeat(); showPoint();
-}
+import { initWorldMap, pickerResize } from './ui/worldmap.js';
+import { initLocation, hashLocation, analyse } from './ui/location.js';
+import { loadStaticSite, applyText } from './ui/activate.js';
 
 loadSettings();
 state.site = DEFAULT_SITE; setSiteStrings(DEFAULT_SITE.strings);
 applySettingsToControls();
-initMap(); initControls(); initSpaceWeather(); initWheels();
+initMap(); initWorldMap(); initControls(); initSpaceWeather(); initWheels(); initLocation();
 setSelectHandler(showPoint);
-let rsz = null; window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(showPoint, 200); });
+setRelocateHandler((lat, lon) => analyse(lat, lon, 3));
+applyText();
+let rsz = null; window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { showPoint(); pickerResize(); }, 200); });
 setInterval(() => { if (state.G && state.sel) drawWheels(siteObj()); }, 5 * 60 * 1000);
-loadSite(DEFAULT_SITE); fetchSW();
+const shared = hashLocation();
+if (shared) analyse(shared.lat, shared.lon, shared.N); else loadStaticSite(DEFAULT_SITE);
+fetchSW();

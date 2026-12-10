@@ -18,6 +18,13 @@ export function distSea(W, H, sea, res) {
   return D;
 }
 
+/** Distance to sea in metres as Uint16 (saturates at 65535), for large dynamic grids (2 bytes/pixel). */
+export function distSeaU16(W, H, sea, res) {
+  const f = distSea(W, H, sea, res), out = new Uint16Array(f.length);
+  for (let i = 0; i < f.length; i++) out[i] = f[i] > 65535 ? 65535 : Math.round(f[i]);
+  return out;
+}
+
 /** Decodes an Int16 grid in tenths of a metre (-32768 = sea) into {elev, sea}. */
 export function decodeI16Tenths(arrayBuffer, W, H) {
   const q = new Int16Array(arrayBuffer), n = W * H, elev = new Float32Array(n), sea = new Uint8Array(n);

@@ -1,8 +1,11 @@
 // Map canvas: hillshade base, imagery, heat overlay, POI markers, pan/zoom/select.
 import { D2R } from '../engine/core.js';
 import { TGN, KEYS, SP4 } from '../engine/targets.js';
-import { state, } from '../state.js';
+import { state } from '../state.js';
 import { $ } from './dom.js';
+import { drawTileLayer } from './tiles.js';
+import { canvasGeo } from './heat.js';
+import { pickerActive, pickerZoom } from './worldmap.js';
 
 const mc = () => $('map');
 let mx = null, dpr = 1;
@@ -11,23 +14,30 @@ let onSelect = () => {};
 export function setSelectHandler(fn) { onSelect = fn; }
 
 export function buildBase() {
-  const { W, H, elev, sea } = state.G, RES = state.site.res;
-  const base = document.createElement('canvas'); base.width = W; base.height = H;
-  const c = base.getContext('2d'); const im = c.createImageData(W, H), d = im.data;
+  const { W, elev, sea } = state.G, RES = state.site.res;
+  const geo = canvasGeo(); state.canvasGeo = geo; const { sx0, sy0, sub, cw, ch } = geo;
+  const base = document.createElement('canvas'); base.width = cw; base.height = ch;
+  const c = base.getContext('2d'); const im = c.createImageData(cw, ch), d = im.data;
   const lz = Math.sin(45 * D2R), lxv = -Math.cos(45 * D2R) * Math.SQRT1_2, lyv = -Math.cos(45 * D2R) * Math.SQRT1_2;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = y * W + x, p = i * 4;
+  const sc = state.scored, X1 = sc.x1 - 1, Y1 = sc.y1 - 1;
+  let emax = 320; // colour ramp top: legacy value for Chichijima, 95th percentile of the area otherwise
+  if (state.site.dynamic) {
+    const v = []; for (let y = sy0; y < sc.y1; y += 8) for (let x = sx0; x < sc.x1; x += 8) { const e0 = elev[y * W + x]; if (e0 > 0) v.push(e0); }
+    v.sort((a, b) => a - b); emax = Math.max(100, v.length ? v[Math.floor(v.length * 0.95)] : 100);
+  }
+  for (let cy = 0; cy < ch; cy++) for (let cx = 0; cx < cw; cx++) {
+    const x = sx0 + cx * sub, y = sy0 + cy * sub, i = y * W + x, p = (cy * cw + cx) * 4;
     if (sea[i]) { d[p] = 169; d[p + 1] = 201; d[p + 2] = 218; d[p + 3] = 255; continue; }
     const e = k => sea[k] ? 0 : elev[k];
-    const xl = x > 0 ? i - 1 : i, xr = x < W - 1 ? i + 1 : i, yu = y > 0 ? i - W : i, yd = y < H - 1 ? i + W : i;
-    const gx = (e(xr) - e(xl)) / (2 * RES), gy = (e(yd) - e(yu)) / (2 * RES); const nz = 1 / Math.hypot(gx, gy, 1);
+    const xl = x - sub >= sc.x0 ? i - sub : i, xr = x + sub <= X1 ? i + sub : i, yu = y - sub >= sc.y0 ? i - sub * W : i, yd = y + sub <= Y1 ? i + sub * W : i;
+    const gx = (e(xr) - e(xl)) / (2 * RES * sub), gy = (e(yd) - e(yu)) / (2 * RES * sub); const nz = 1 / Math.hypot(gx, gy, 1);
     let sh = ((-gx * lxv) + (-gy * -lyv) + lz) * nz; sh = Math.max(0.35, Math.min(1.15, 0.55 + sh * 0.6));
-    const tE = Math.min(1, elev[i] / 320); const r = 206 - tE * 56, g = 214 - tE * 70, b = 184 - tE * 84;
+    const tE = Math.min(1, elev[i] / emax); const r = 206 - tE * 56, g = 214 - tE * 70, b = 184 - tE * 84;
     d[p] = Math.min(255, r * sh); d[p + 1] = Math.min(255, g * sh); d[p + 2] = Math.min(255, b * sh); d[p + 3] = 255;
   }
   c.putImageData(im, 0, 0);
   state.base = base;
-  const heat = document.createElement('canvas'); heat.width = W; heat.height = H; state.heat = heat;
+  const heat = document.createElement('canvas'); heat.width = cw; heat.height = ch; state.heat = heat;
 }
 
 /** Starts loading the site's base-map images (redraws when ready). */
@@ -46,7 +56,7 @@ export function fit() {
   const { proj, site, view } = state, c = mc();
   const [x0, y0] = proj.ll2g(...site.fitBox[0]), [x1, y1] = proj.ll2g(...site.fitBox[1]);
   view.cx = (x0 + x1) / 2; view.cy = (y0 + y1) / 2;
-  view.s = Math.min(c.clientWidth / (x1 - x0), c.clientHeight / (y1 - y0)) * 0.95; draw();
+  view.s = Math.min(c.clientWidth / (x1 - x0), c.clientHeight / (y1 - y0)) * 0.95; view.min = Math.min(0.3, view.s * 0.5); draw();
 }
 
 const KC = { pk: '#6b2d0c', vw: '#0f2a3d', cs: '#0369a1', cp: '#155e75', my: '#b4123c' };
@@ -62,17 +72,28 @@ export function allPts() {
   }));
 }
 
+let raf = 0;
+/** Coalesces redraw requests (tiles finishing to load). */
+export function scheduleDraw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); }
+
 export function draw() {
   const { G, S, view, site, TG, sel } = state; if (!G) return;
   const c = mc(); mx = c.getContext('2d'); const RES = site.res;
   const W = c.clientWidth, H = c.clientHeight;
   mx.setTransform(dpr, 0, 0, dpr, 0, 0); mx.fillStyle = '#a9c9da'; mx.fillRect(0, 0, W, H);
-  const [ox, oy] = g2s(-0.5, -0.5), dw = G.W * view.s, dh = G.H * view.s;
-  const ov = state.IMG[S.bg], bm = site.basemaps && site.basemaps[S.bg];
-  if (ov && bm && ov.complete && ov.naturalWidth) {
+  const [ox, oy] = g2s(-0.5, -0.5);
+  const ov = state.IMG[S.bg], bm = site.basemaps && site.basemaps[S.bg], tl = site.tileLayers && site.tileLayers[S.bg];
+  const geo = state.canvasGeo, hx = ox + geo.sx0 * view.s, hy = oy + geo.sy0 * view.s, hw = geo.cw * geo.sub * view.s, hh = geo.ch * geo.sub * view.s;
+  if (tl) {
+    mx.fillStyle = '#d8dee0'; mx.fillRect(0, 0, W, H);
+    // grid pixel -> web-Mercator world pixel at the grid zoom z is X0 + gx + 0.5; tiles of zoom zb are drawn at scale 2^(z-zb)
+    const { z, X0, Y0 } = site.projection, zb = Math.max(0, Math.min(tl.maxZoom, Math.round(z + Math.log2(view.s))));
+    const a = view.s * 2 ** (z - zb), bx = (-X0 - 0.5 - view.cx) * view.s + W / 2, by = (-Y0 - 0.5 - view.cy) * view.s + H / 2;
+    drawTileLayer(mx, tl, zb, a, bx, by, W, H, scheduleDraw);
+  } else if (ov && bm && ov.complete && ov.naturalWidth) {
     const r = bm.res / RES; mx.fillStyle = S.bg === 'photo' ? '#2c424c' : '#bed2e6'; mx.fillRect(0, 0, W, H);
     mx.imageSmoothingEnabled = true; mx.drawImage(ov, ox, oy, ov.naturalWidth * r * view.s, ov.naturalHeight * r * view.s);
-  } else { mx.imageSmoothingEnabled = view.s < 3; mx.drawImage(state.base, ox, oy, dw, dh); }
+  } else { mx.imageSmoothingEnabled = view.s < 3; mx.drawImage(state.base, hx, hy, hw, hh); }
   const hid = site.hires && site.hires[S.bg];
   if (hid && view.s > 2.6) {
     for (const tl of hid.tiles) {
@@ -83,7 +104,8 @@ export function draw() {
       if (tl.img.complete && tl.img.naturalWidth) mx.drawImage(tl.img, ex0, ey0, sw + 0.5, sh + 0.5);
     }
   }
-  mx.globalAlpha = S.opac / 100; mx.imageSmoothingEnabled = view.s > 2.5; mx.drawImage(state.heat, ox, oy, dw, dh); mx.globalAlpha = 1;
+  mx.globalAlpha = S.opac / 100; mx.imageSmoothingEnabled = view.s > 2.5; mx.drawImage(state.heat, hx, hy, hw, hh); mx.globalAlpha = 1;
+  if (site.dynamic) { mx.strokeStyle = '#0f2a3d'; mx.lineWidth = 1.2; mx.setLineDash([6, 4]); mx.strokeRect(hx, hy, hw, hh); mx.setLineDash([]); }
   if (sel) {
     const [sx, sy] = g2s(sel.x, sel.y); const keys = S.tgt === 'ALL' || S.tgt === 'ALL4' ? SP4 : [S.tgt]; const R0 = Math.min(110, Math.min(W, H) * 0.22);
     for (const k of KEYS) {
@@ -112,7 +134,7 @@ export function draw() {
 
 export function zoomAt(sx, sy, k) {
   const v = state.view, c = mc(); const [gx, gy] = s2g(sx, sy);
-  v.s = Math.max(0.3, Math.min(30, v.s * k)); v.cx = gx - (sx - c.clientWidth / 2) / v.s; v.cy = gy - (sy - c.clientHeight / 2) / v.s; draw();
+  v.s = Math.max(v.min || 0.3, Math.min(30, v.s * k)); v.cx = gx - (sx - c.clientWidth / 2) / v.s; v.cy = gy - (sy - c.clientHeight / 2) / v.s; draw();
 }
 
 export function initMap() {
@@ -133,7 +155,7 @@ export function initMap() {
     const G = state.G;
     if (drag && !drag.moved && G) {
       const [gx, gy] = s2g(e.offsetX, e.offsetY); const x = Math.round(gx), y = Math.round(gy);
-      if (x >= 0 && y >= 0 && x < G.W && y < G.H) {
+      const sc = state.scored; if (x >= sc.x0 && y >= sc.y0 && x < sc.x1 && y < sc.y1) {
         let poi = null; for (const p of state.site.poi) { const [px, py] = g2s(p.gx, p.gy); if (Math.hypot(px - e.offsetX, py - e.offsetY) < 9) { poi = p; break; } }
         state.sel = poi ? { x: poi.gx, y: poi.gy, poi } : { x, y, poi: null }; onSelect(); draw();
       }
@@ -142,7 +164,7 @@ export function initMap() {
   });
   c.addEventListener('pointercancel', e => { ptrs.delete(e.pointerId); drag = null; pinch = null; });
   c.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.offsetX, e.offsetY, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
-  $('zin').onclick = () => zoomAt(c.clientWidth / 2, c.clientHeight / 2, 1.4);
-  $('zout').onclick = () => zoomAt(c.clientWidth / 2, c.clientHeight / 2, 1 / 1.4);
-  $('zfit').onclick = fit;
+  $('zin').onclick = () => pickerActive() ? pickerZoom(1.6) : zoomAt(c.clientWidth / 2, c.clientHeight / 2, 1.4);
+  $('zout').onclick = () => pickerActive() ? pickerZoom(1 / 1.6) : zoomAt(c.clientWidth / 2, c.clientHeight / 2, 1 / 1.4);
+  $('zfit').onclick = () => { if (!pickerActive()) fit(); };
 }

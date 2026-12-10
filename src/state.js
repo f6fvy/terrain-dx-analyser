@@ -4,6 +4,8 @@ export const state = {
   proj: null,        // {ll2g, g2ll}
   TG: null,          // targets built from site.center
   G: null,           // grid object for the engine
+  scored: null,      // {x0,y0,x1,y1} grid pixels that are scored (x1,y1 exclusive); the rest is terrain buffer
+  canvasGeo: null,   // geometry of the hillshade/heat canvases (see heat.js canvasGeo)
   view: { cx: 0, cy: 0, s: 1 },
   base: null,        // hillshade canvas
   heat: null,        // heatmap canvas
@@ -15,7 +17,7 @@ export const state = {
   MY: [],            // user-saved points (localStorage 'cdx-my')
   sf90: null,        // 90-day mean SFI
   wheelData: {},
-  S: { band: 5, pol: 'H', tgt: 'EU', hant: 10, base: 1, pwr: 50, mode: 'CW', stride: 2, opac: 70, auto: true, bg: 'std' },
+  S: { band: 5, pol: 'H', tgt: 'EU', hant: 10, base: 1, pwr: 50, mode: 'CW', stride: 2, opac: 70, auto: true, bg: 'std', ground: 'average' },
 };
 
 export function loadSettings() {

@@ -78,3 +78,15 @@ th{font-weight:600;color:var(--mut);font-size:11px}
 .chips button.sel{background:#0f2a3d;color:#fff;border-color:#0f2a3d}
 #tip{position:fixed;pointer-events:none;background:#0f2a3d;color:#fff;font-size:12px;padding:6px 8px;border-radius:6px;z-index:9;display:none;white-space:pre;line-height:1.35}
 .relbar{height:9px;border-radius:3px;background:linear-gradient(90deg,#f1f3f1,#fde68a,#f97316,#be123c,#4c0519);margin:6px 0 2px}
+
+/* ---- dynamic mode (step 2) ---- */
+.loc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.loc label{font-size:11px;color:var(--mut);display:flex;flex-direction:column;gap:2px}
+.loc label.wide{grid-column:span 2}
+.loc input,.loc select{width:100%;min-height:34px;border:1px solid var(--line);border-radius:6px;padding:4px 6px;font-size:14px;background:#fff;font-variant-numeric:tabular-nums}
+.btn.primary{background:#0f2a3d;color:#fff;border-color:#0f2a3d}
+.btn:disabled{opacity:.5;cursor:default}
+.cap.warn{color:#b4123c}
+.hint{font-size:10.5px;color:var(--mut);margin-top:1px;white-space:nowrap}
+#pickHint{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#0f2a3dE0;color:#fff;font-size:12px;padding:6px 10px;border-radius:6px;z-index:2;max-width:80%;text-align:center}
+.attr a{text-decoration:underline}

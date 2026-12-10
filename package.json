@@ -6,7 +6,7 @@
   "description": "Browser-only terrain-gain screening tool for amateur radio antenna sites",
   "license": "MIT",
   "scripts": {
-    "serve": "python -m http.server 8080",
-    "test": "node test/regression.mjs"
+    "serve": "node tools/serve.mjs 8080",
+    "test": "node test/regression.mjs && node test/dynamic.mjs"
   }
 }

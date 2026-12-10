@@ -1,69 +1,149 @@
-# terrain-dx-analyser
+# Terrain DX Analyser
 
-Browser-only terrain-gain screening tool for amateur radio (HF) antenna sites: it estimates
-the terrain gain (dB, versus the same antenna over flat average ground) toward EU, NA, JA
-and VK/ZL, and shows a simplified propagation "wheel" (foF2, D-layer absorption, auroral
-oval, ITU-R P.372 noise). It is a screening tool, not VOACAP or NEC. English-only UI, all times in UTC.
+Browser-only terrain-gain screening tool for amateur radio (HF) antenna sites. For any place on
+Earth it estimates the terrain gain (dB, versus the same antenna over flat ground of the same
+type) toward EU, NA, JA and VK/ZL, and shows a simplified propagation "wheel" (foF2, D-layer
+absorption, auroral oval, ITU-R P.372 noise). It is a screening tool, not VOACAP or NEC.
+English-only UI, all times in UTC. 100 % static: HTML + JS modules, no backend, hostable on
+GitHub Pages. Computation runs in a Web Worker.
 
-Status: **step 1 (refactor) done**: the single-file Chichijima app is split into ES
-modules driven by a `SITE` config. Step 2 (any location on Earth) is in progress, see
-`brief.md`.
+Based on [Chichijima-DX-analyzer](https://github.com/ds1tuw-sudo/Chichijima-DX-analyzer) by
+ds1tuw-sudo (see Credits).
 
 ## Run
-Static site, no build step. ES modules need an HTTP server (not `file://`):
+ES modules need an HTTP server (not `file://`):
 
 ```
-python -m http.server 8080      # or: npm run serve
+npm run serve        # node tools/serve.mjs 8080, no-cache static server
 ```
-then open <http://localhost:8080/>. It works unchanged on GitHub Pages.
+then open <http://localhost:8080/>. Any static host works (`python -m http.server`, GitHub Pages).
+No build step, no dependencies.
+
+## Use
+1. **Location card**: type a latitude/longitude, or press *Pick on world map* and click
+   (OpenStreetMap or satellite base map; the red square is the area that will be analysed, the
+   dashed one the terrain buffer). Choose the area size, then *Analyse this location*.
+   A link such as `/#48.3512,-3.9640,3` (lat, lon, tiles across) opens a location directly.
+2. **Heat map** (map): terrain gain for the chosen band, antenna, target and ground, on a coarse
+   lattice (*Analysis grid* shows the spacing, the number of cells and the estimated time).
+3. **Click** inside the dashed area: full-resolution analysis of that point (table per target,
+   skyline, take-off profile, elevation pattern, propagation wheels). Points can be saved
+   (stored in `localStorage` key `cdx-my`).
+4. **Ground**: average (er 13, sigma 0.005 S/m, the legacy value), wet, rock or dry sand. It applies
+   to land reflections and to the flat-ground reference, so the gain isolates the relief.
+5. **Offline**: *Download for offline use* stores the elevation tiles of the planned area in the
+   browser (IndexedDB). Analysed areas are cached automatically. Offline, use the *Hillshade*
+   base map (OpenStreetMap/Esri tiles are not stored). The page itself must be served locally or
+   already cached by the browser (there is no service worker). *Chichijima sample* works offline.
+
+### How the dynamic mode works
+- Elevation: AWS Terrain Tiles, Terrarium PNG (`elevation = R*256 + G + B/256 - 32768` m), native
+  pixels in Web Mercator, no resampling. The zoom whose ground pixel (`156543*cos(lat)/2^z` m) is
+  closest to 30 m is used (21-42 m); the scale at the selected latitude is applied everywhere.
+- Analysis area: an odd number of tiles centred on the point (default 3x3, about 20 km), plus
+  `ceil(25 km / tile)` buffer tiles per side, used for the horizon only and never scored. Sea is
+  elevation <= 0.
+- Memory cap: the grid (elevation Float32 + sea mask + distance to sea Uint16 = 7 bytes/pixel) is
+  limited to ~100 MB. Larger requests are coarsened automatically (lower zoom) and the UI says so.
+- Large areas: the heat map is computed on a lattice of 100 m to 1 km; only the clicked point is
+  analysed at full resolution. The worker keeps the grid and processes cells in interruptible chunks.
 
 ## Layout
 ```
 index.html, css/style.css
-src/main.js            bootstrap: site -> grid -> UI
+src/main.js            bootstrap
 src/state.js           shared mutable state
 src/engine/            pure code, no DOM (worker, Node tests)
   core.js              ray profiles, two-ray ground model, terrain gain per cell
-  worker.js            module Web Worker running core.js over a list of cells
-  job.js, targets.js   analysis job and EU/NA/JA/VK sectors from the site position
-  propagation.js       foF2, absorption, noise, REL (takes a ctx instead of reading the DOM)
+  worker.js            module Web Worker: holds the grid, runs cells, computes distance to sea
+  tiles.js             Web Mercator maths, area planning, Terrarium decoding, grid assembly
+  ground.js            selectable ground constants
+  job.js, targets.js   analysis job; EU/NA/JA/VK sectors from the site position
+  propagation.js       foF2, absorption, noise, REL
   geo.js, grid.js      great circle, locator, distance to sea, DEM decoding
-src/site/              site configuration
-  chichijima.js        the SITE object (bbox, centre, RES, projection, POI, DEM, imagery)
-  projection.js        grid <-> lat/lon (linear = legacy; Mercator comes in step 2)
-  loader.js            DEM loader
+src/site/
+  chichijima.js        the embedded sample SITE (bbox, centre, res, projection, POI, DEM, imagery)
+  dynamic.js           builds a SITE for any location from a tile plan; tile layer definitions
+  projection.js        grid <-> lat/lon (linear = legacy sample; Mercator = dynamic)
+  tilestore.js         IndexedDB tile cache, download with retries, browser PNG decoding
+  loader.js            embedded DEM loader
 src/text/              UI strings (English) + per-site strings from the SITE object
-src/ui/                map, heat map, controls, space weather, point detail, wheels
-data/chichijima/       DEM (gzip Int16) and GSI imagery extracted from the legacy file
+src/ui/                map, world map, location, heat map, controls, space weather, point detail, wheels
+data/chichijima/       DEM (gzip Int16) and GSI imagery of the sample site
 legacy/index.html      original, unmodified (reference and regression baseline)
-test/regression.mjs    new modules vs. legacy
-tools/                 one-off scripts used to split the legacy file (kept for provenance)
-docs/edge-audit.md     behaviour of ray profiles at the grid edges
+test/                  regression.mjs (vs legacy), dynamic.mjs (tiles, projection, engine, live tiles)
+tools/                 serve.mjs, benchmark.mjs, one-off migration scripts
+docs/                  edge-audit.md, benchmark.md
 ```
 
-### The `SITE` object
-Everything that was hardcoded for Chichijima is read from it: `bbox`, `center`, `res`
-(metres per cell), `projection`, `fitBox`, `dem`, `basemaps`,
-`hires`, `poi`, `strings` (attribution, terrain text), `attribution`.
-
-The UI is English only (the original ja/en switch was dropped on purpose). The Japanese
-local names of the Chichijima points of interest are kept as secondary labels.
-
-## Tests
+## Tests and benchmark
 ```
-npm test
+npm test                       # regression vs legacy + dynamic-mode tests (live tiles if online)
+node tools/benchmark.mjs       # timings on real tiles, writes docs/benchmark.md
 ```
-Cuts the engine and model code out of `legacy/index.html`, runs it in a Node `vm` sandbox
-and compares it with the new modules on the same inputs: DEM decode, distance to sea,
-lat/lon <-> grid, targets, ray profiles, `cellAdv` terrain gain (about 9700 combinations of
-cell, band, polarisation and target, including every POI) and `pathCalc` (4750
-combinations). Current result: **all identical to legacy (max difference 0)**.
+- `test/regression.mjs` cuts the engine and model code out of `legacy/index.html`, runs it in a Node
+  `vm` sandbox and compares it with the new modules on the same inputs (DEM decode, distance to sea,
+  lat/lon <-> grid, targets, ray profiles, ~9700 terrain-gain combinations, ~4750 propagation
+  combinations). Result: **identical to legacy (max difference 0)**. The new ground parameter
+  defaults to the legacy constants.
+- `test/dynamic.mjs`: tile maths against the standard slippy-map formula, Terrarium decoding, grid
+  assembly, Mercator projection (incl. antimeridian), engine sanity on synthetic terrain (flat land ~ 0 dB,
+  ridge in the EU direction costs gain), and real tiles for Brittany (centre 287 m, summit of the
+  area 379 m for Roc'h Trevezel 384 m). Browser PNG decoding was checked bit-for-bit against the Node decoder.
+- Test sites: Chichijima (regression), Monts d'Arree in Brittany (48.351, -3.964, hills), Chamonix
+  (45.92, 6.87, mountains), Mont-Saint-Michel bay (48.636, -1.511, flat coast).
+
+Benchmark summary (Intel i5-10600, one thread = one worker; job: 4-region average, horizontal
+dipole, 20 m band; about 0.5-0.6 ms per cell; details in [docs/benchmark.md](docs/benchmark.md)):
+
+| Area | Grid | Lattice 100 m | 250 m | 500 m | 1 km |
+|---|---|---|---|---|---|
+| ~32 km at 25 m/px (Brittany) | 3328² (78 MB) | 45 s | 7.5 s | 2.0 s | 0.6 s |
+| ~34 km at 27 m/px (Chamonix) | 3328² | 50 s | 11 s | 2.5 s | 0.6 s |
+| ~117 km at 51 m/px (coarsened) | 3328² | ~8 min (extrapolated) | 62 s | 16 s | 4.1 s |
+
+Loading ~170 tiles takes about 2-4 s here once cached; a first download is ~10-23 MB depending on the terrain.
+The clicked point (all targets, skyline, profile, pattern, wheels) takes ~65-90 ms in the browser.
+
+## Known limitations
+- **DEM resolution**: ~30 m (SRTM-class) in most places; features smaller than that, vegetation and
+  buildings are not seen. In some regions Terrarium is much coarser (GMTED/ETOPO, 250 m to 1 km).
+- **Mercator scale**: pixels are square in Web Mercator; ground distances use the scale at the selected
+  latitude everywhere. Over 100 km at 48 degrees N the scale varies by about 1.7 %. Azimuths are exact
+  (Mercator is conformal).
+- **25 km rays**: terrain beyond 25 km is ignored; beyond the buffer, rays see open sea at 0 m.
+- **Compute and memory**: ~100 MB cap on the grid (about twice that while the worker holds a copy);
+  a single worker (no SharedArrayBuffer on GitHub Pages); cost is ~0.5 ms per cell, so fine lattices
+  over large areas take minutes (the UI estimates the time and defaults to a lattice under ~6 s).
+- **Sea = elevation <= 0**: land below sea level (polders, Dead Sea shore) is treated as sea; lakes and
+  rivers are land at their surface elevation.
+- **Targets**: the EU/NA/JA/VK regions are fixed. A site inside a region (EU from Brittany) gets a very
+  wide sector and a high take-off angle; read that row as local coverage, not DX.
+- **Model**: inherited from the original (screening only): flat-ground values come out 1-2 dB below
+  NEC/EZNEC, no Es, no long path in the heat map, ground constants are typical values.
+- **Base maps**: OpenStreetMap tiles are for interactive viewing only (their usage policy forbids bulk
+  downloads, so they are not cached offline). Esri imagery is subject to Esri's terms.
+- **Not implemented**: GSI DEM10B as an alternative source for Japan (optional in the brief);
+  latitudes beyond +-85 degrees; multi-point comparison.
+
+## Data sources and attributions
+- **Elevation**: [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Terrarium), a composite of
+  ArcticDEM (created from DigitalGlobe, Inc., imagery, funded under NSF awards 1043681, 1559691 and
+  1542736); Geoscience Australia (c) Commonwealth of Australia 2017; offene Daten Oesterreichs - DGM;
+  Natural Resources Canada (Open Government Licence - Canada); Copernicus EU-DEM (funded by the
+  European Union); NOAA ETOPO1; INEGI (Mexico, 2016); LINZ (c) Crown copyright 2011; (c) Kartverket
+  (Norway); (c) Environment Agency (UK) 2015; U.S. Geological Survey 3DEP/NED, GMTED2010 and SRTM.
+  Full required text: [Tilezen/Joerd attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
+  (also shown in the app).
+- **Base maps**: (c) [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors; satellite
+  imagery (c) Esri, Maxar, Earthstar Geographics, and the GIS User Community.
+- **Space weather** (SFI, K, A): [NOAA Space Weather Prediction Center](https://www.swpc.noaa.gov/).
+- **Chichijima sample**: elevation (DEM10B), aerial photo and map from the Geospatial Information
+  Authority of Japan (GSI tiles), processed (reprojection, cropping, hillshading, analysis). This app is
+  not made or endorsed by GSI.
 
 ## Credits
-Based on [Chichijima-DX-analyzer](https://github.com/ds1tuw-sudo/Chichijima-DX-analyzer)
-by ds1tuw-sudo, reused and adapted with the author's permission. The original is kept
-unmodified in `legacy/index.html`. The MIT license was requested from the original author;
-confirmation is pending.
-
-Data: elevation from GSI Japan DEM10B (processed, 20 m grid), imagery from GSI tiles,
-space weather from NOAA SWPC. The app is not made or endorsed by GSI.
+Based on [Chichijima-DX-analyzer](https://github.com/ds1tuw-sudo/Chichijima-DX-analyzer) by
+ds1tuw-sudo, reused and adapted with the author's permission. The original is kept unmodified in
+`legacy/index.html`. The MIT license was requested from the original author; confirmation is pending.
+Code in this repository is MIT licensed (see `LICENSE`).
